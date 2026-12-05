@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('asia_travel_fx_theme_v1');
+                var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+    <title>Asia Travel Currency & Value Checker</title>
+    <!-- Tailwind CSS for clean, responsive mobile-first styling -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Travel Ledger">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <!-- Tailwind: loads from the CDN, then keeps a copy on this device so styling still works offline -->
+    <script>
+        (function () {
+            var KEY = 'asia_travel_tw_cache_v1';
+            var SRC = 'https://cdn.tailwindcss.com/3.4.17';
+            var cached = null;
+            try { cached = localStorage.getItem(KEY); } catch (e) {}
+            if (cached) {
+                var s = document.createElement('script');
+                s.text = cached;
+                document.head.appendChild(s);
+                return;
+            }
+            document.write('<script src="' + SRC + '"><\/script>');
+            window.addEventListener('load', function () {
+                if (!navigator.onLine) return;
+                fetch(SRC).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+                    if (txt && txt.length > 50000) { try { localStorage.setItem(KEY, txt); } catch (e) {} }
+                }).catch(function () {});
+            });
+        })();
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Smooth theme transitions across cards, badges, and buttons */
+        .theme-transition {
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Hide default number input spinners for clean mobile keypad UX */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Subtle spin animation for the refresh icon */
+        @keyframes spin-smooth {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast {
+            animation: spin-smooth 0.8s linear infinite;
+        }
+
+        /* ===== Light / Dark theme ===== */
+        html { color-scheme: light; }
+        html.dark { color-scheme: dark; }
+        .theme-icon-moon { display: none; }
+        html.dark .theme-icon-moon { display: inline-block; }
+        html.dark .theme-icon-sun { display: none; }
+
+        html.dark body { background-color: #070b14; color: #e2e8f0; }
+        html.dark body > p.text-slate-400 { color: #64748b; }
+        html.dark #app-card { background-color: #0f172a; border-color: #1e293b; box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
+
+        /* Everything below the header banner */
+        html.dark #app-card > :not(#header-banner) .bg-white { background-color: #1e293b; }
+        html.dark #app-card > :not(#header-banner) .bg-slate-50,
+        html.dark #app-card > :not(#header-banner) .bg-slate-50\/70 { background-color: #152033; }
+        html.dark #app-card > :not(#header-banner) .bg-slate-100 { background-color: #1e293b; }
+        html.dark #app-card > :not(#header-banner) .bg-slate-200 { background-color: #334155; }
+        html.dark #app-card > :not(#header-banner) .bg-slate-300 { background-color: #475569; }
+        html.dark #app-card > :not(#header-banner) .bg-slate-800 { background-color: #475569; }
+        html.dark #app-card > :not(#header-banner) .hover\:bg-slate-100:hover { background-color: #273449; }
+        html.dark #app-card > :not(#header-banner) .hover\:bg-slate-200\/70:hover { background-color: #334155; }
+        html.dark #app-card > :not(#header-banner) .hover\:bg-slate-800:hover,
+        html.dark #app-card > :not(#header-banner) .hover\:bg-slate-900:hover { background-color: #5b6b82; }
+
+        html.dark #app-card > :not(#header-banner) .text-slate-900,
+        html.dark #app-card > :not(#header-banner) .hover\:text-slate-900:hover,
+        html.dark #app-card > :not(#header-banner) .hover\:text-slate-800:hover,
+        html.dark #app-card > :not(#header-banner) .hover\:text-slate-700:hover { color: #f1f5f9; }
+        html.dark #app-card > :not(#header-banner) .text-slate-800 { color: #e2e8f0; }
+        html.dark #app-card > :not(#header-banner) .text-slate-700 { color: #cbd5e1; }
+        html.dark #app-card > :not(#header-banner) .text-slate-600 { color: #b4c0d0; }
+        html.dark #app-card > :not(#header-banner) .text-slate-500 { color: #94a3b8; }
+        html.dark #app-card > :not(#header-banner) .text-slate-400 { color: #8392a7; }
+        html.dark #app-card > :not(#header-banner) .placeholder\:text-slate-400::placeholder { color: #64748b; }
+
+        html.dark #app-card > :not(#header-banner) .border-slate-100,
+        html.dark #app-card > :not(#header-banner) .border-slate-200,
+        html.dark #app-card > :not(#header-banner) .border-slate-200\/90,
+        html.dark #app-card > :not(#header-banner) .border-slate-200\/80,
+        html.dark #app-card > :not(#header-banner) .border-slate-200\/60,
+        html.dark #app-card > :not(#header-banner) .border-slate-300,
+        html.dark #app-card > :not(#header-banner) .hover\:border-slate-300:hover { border-color: #2b3a52; }
+        html.dark #app-card > :not(#header-banner) .border-slate-800 { border-color: #475569; }
+        html.dark #app-card > :not(#header-banner) .divide-slate-200\/60 > * + * { border-color: #2b3a52; }
+        html.dark #app-card > :not(#header-banner) .focus\:ring-slate-300:focus { --tw-ring-color: #475569; }
+        html.dark #input-box:focus-within { border-color: #3b82f6; }
+
+        /* Primary "Log" button flips to a light pill in dark mode */
+        html.dark #log-spend-btn { background-color: #f1f5f9; color: #0f172a; }
+        html.dark #log-spend-btn:hover { background-color: #ffffff; }
+
+        /* Verdict / status tints */
+        html.dark #app-card > :not(#header-banner) .bg-emerald-100 { background-color: rgba(16,185,129,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-teal-100 { background-color: rgba(20,184,166,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-sky-100 { background-color: rgba(14,165,233,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-100 { background-color: rgba(245,158,11,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-rose-100 { background-color: rgba(244,63,94,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-emerald-50 { background-color: rgba(16,185,129,.12); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-50 { background-color: rgba(245,158,11,.12); }
+        html.dark #app-card > :not(#header-banner) .bg-rose-50 { background-color: rgba(244,63,94,.12); }
+        html.dark #app-card > :not(#header-banner) .hover\:bg-emerald-100:hover { background-color: rgba(16,185,129,.26); }
+        html.dark #app-card > :not(#header-banner) .hover\:bg-rose-50:hover { background-color: rgba(244,63,94,.16); }
+        html.dark #app-card > :not(#header-banner) .text-emerald-800 { color: #6ee7b7; }
+        html.dark #app-card > :not(#header-banner) .text-teal-800 { color: #5eead4; }
+        html.dark #app-card > :not(#header-banner) .text-sky-800 { color: #7dd3fc; }
+        html.dark #app-card > :not(#header-banner) .text-amber-800 { color: #fcd34d; }
+        html.dark #app-card > :not(#header-banner) .text-rose-800 { color: #fda4af; }
+        html.dark #app-card > :not(#header-banner) .text-rose-700 { color: #fda4af; }
+        html.dark #app-card > :not(#header-banner) .text-rose-600 { color: #fb7185; }
+        html.dark #app-card > :not(#header-banner) .hover\:text-rose-700:hover { color: #fecdd3; }
+        html.dark #app-card > :not(#header-banner) .border-emerald-200,
+        html.dark #app-card > :not(#header-banner) .border-emerald-300 { border-color: rgba(16,185,129,.4); }
+        html.dark #app-card > :not(#header-banner) .border-amber-200 { border-color: rgba(245,158,11,.4); }
+        html.dark #app-card > :not(#header-banner) .border-rose-200 { border-color: rgba(244,63,94,.4); }
+
+        /* Native dropdown lists */
+        html.dark #country-select option { color: #f1f5f9; background-color: #1e293b; }
+    </style>
+    <script>
+        // Offline support + installable app (only runs when hosted over https)
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js').catch(function () {});
+            });
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 bg-slate-100 text-slate-900">
+
+    <!-- Main Mobile App Container -->
+    <main id="app-card" class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden theme-transition">
+        
+        <!-- Dynamic Country Header Banner -->
+        <header id="header-banner" class="px-5 pt-4 pb-5 text-white relative overflow-hidden theme-transition" style="background: linear-gradient(135deg, #CD2E3A 0%, #0047A0 100%);">
+            <!-- Decorative subtle geometric accent circles -->
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-black/10 pointer-events-none"></div>
+
+            <!-- Row 1: Title (left) + Online status & theme pills (right) -->
+            <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
+                <h1 style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;" class="text-lg font-extrabold tracking-tight uppercase text-white drop-shadow-sm leading-none whitespace-nowrap">
+                    Travel Ledger
+                </h1>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div id="connection-badge" title="Network & signal status" class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[10px] leading-none font-bold bg-black/30 backdrop-blur-md border border-white/15 text-white/95">
+                        <span id="status-dot" class="w-1 h-1 rounded-full bg-emerald-400"></span>
+                        <span id="status-text">Online</span>
+                        <!-- 4-bar connection quality meter -->
+                        <span id="wifi-signal-bars" aria-hidden="true" class="inline-flex items-end gap-[1px] h-2 ml-0.5">
+                            <span class="wifi-bar w-[1.5px] h-[2.5px] rounded-sm bg-emerald-400"></span>
+                            <span class="wifi-bar w-[1.5px] h-[4px] rounded-sm bg-emerald-400"></span>
+                            <span class="wifi-bar w-[1.5px] h-[6px] rounded-sm bg-emerald-400"></span>
+                            <span class="wifi-bar w-[1.5px] h-[8px] rounded-sm bg-emerald-400"></span>
+                        </span>
+                    </div>
+                    <!-- Light / Dark Mode Toggle -->
+                    <button id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Light / dark mode"
+                        class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[10px] leading-none font-bold bg-black/30 backdrop-blur-md border border-white/15 text-white/95 hover:bg-black/40 active:scale-95 transition cursor-pointer">
+                        <span id="theme-label">Light mode:</span>
+                        <svg class="theme-icon-sun w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"></path>
+                        </svg>
+                        <svg class="theme-icon-moon w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Traveler Name Pills (John, Arah, Paolo) -->
+            <div class="relative z-10 flex items-center mb-4">
+                <div id="traveler-pills" role="group" aria-label="Traveler" class="inline-flex items-center gap-1 p-0.5 rounded-full bg-black/25 backdrop-blur-sm">
+                    <button type="button" data-traveler="John" class="traveler-pill px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer">John</button>
+                    <button type="button" data-traveler="Arah" class="traveler-pill px-2 py-0.5 rounded-full text-[11px] font-semibold text-white/85 hover:text-white transition cursor-pointer">Arah</button>
+                    <button type="button" data-traveler="Paolo" class="traveler-pill px-2 py-0.5 rounded-full text-[11px] font-semibold text-white/85 hover:text-white transition cursor-pointer">Paolo</button>
+                </div>
+            </div>
+
+            <!-- Destination Country Dropdown Selector -->
+            <div class="relative z-10">
+                <div class="flex items-baseline justify-between gap-2 mb-1.5 pl-[17px] pr-3.5">
+                    <label for="country-select" class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">
+                        Destination
+                    </label>
+                    <span id="current-date-display" style="font-variant-caps: small-caps;" class="text-[10px] tracking-wider text-white/75 font-semibold whitespace-nowrap"></span>
+                </div>
+                <div class="relative">
+                    <select id="country-select" class="w-full appearance-none bg-white/15 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold text-lg rounded-2xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-white/60 cursor-pointer theme-transition">
+                        <option value="KR" class="text-slate-900">🇰🇷 South Korea (KRW ₩)</option>
+                        <option value="JP" class="text-slate-900">🇯🇵 Japan (JPY ¥)</option>
+                        <option value="VN" class="text-slate-900">🇻🇳 Vietnam (VND ₫)</option>
+                        <option value="SG" class="text-slate-900">🇸🇬 Singapore (SGD S$)</option>
+                        <option value="TW" class="text-slate-900">🇹🇼 Taiwan (TWD NT$)</option>
+                    </select>
+                    <!-- Custom Dropdown Chevron -->
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Converter Body -->
+        <div class="p-5 space-y-5">
+            
+            <!-- Foreign Amount Input Card -->
+            <div id="input-box" class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 focus-within:border-blue-600 theme-transition">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span id="local-currency-label" class="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
+                        South Korea (KRW)
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <!-- Compact Spending Category Selector -->
+                        <div class="relative">
+                            <select id="category-select" aria-label="Item Category" class="appearance-none bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 font-semibold text-xs rounded-lg pl-2.5 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-slate-300 cursor-pointer theme-transition">
+                                <option value="general">🏷️ General</option>
+                                <option value="snack">🍢 Snacks</option>
+                                <option value="coffee">☕ Coffee / Drinks</option>
+                                <option value="dinein">🍜 Meals</option>
+                                <option value="transit">🚇 Transit / Taxi</option>
+                                <option value="apparel">👕 Apparel / Clothes</option>
+                                <option value="bags_shoes">👟 Bags / Shoes</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-500">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <button id="clear-btn" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-200/70 transition cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-baseline gap-2">
+                    <span id="local-symbol" class="text-2xl sm:text-3xl font-extrabold text-slate-400 select-none">₩</span>
+                    <input 
+                        id="amount-input" 
+                        type="number" 
+                        inputmode="decimal" 
+                        placeholder="0" 
+                        value="10000"
+                        class="w-full bg-transparent text-3xl sm:text-4xl font-extrabold text-slate-900 focus:outline-none tracking-tight"
+                    >
+                </div>
+
+                <!-- Country-Specific Quick-Add Denomination Pills -->
+                <div id="quick-pills" class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-200/80">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Compact Travel Adjustments: Tax-Free Refund & Card FX Buffer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-200/60">
+                    <!-- Country-Specific Tax-Free Toggle -->
+                    <button 
+                        id="tax-free-toggle" 
+                        type="button" 
+                        aria-pressed="false"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                    >
+                        <span id="tax-free-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                        <span id="tax-free-label">Tax-Free (-8%)</span>
+                    </button>
+
+                    <!-- Credit Card Foreign Transaction Fee Selector -->
+                    <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 ml-auto">
+                        <span class="text-[11px] font-semibold text-slate-400">💳 Card:</span>
+                        <select id="card-fx-select" aria-label="Card Foreign Transaction Fee" class="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer">
+                            <option value="0" data-label="0% Cash">Cash (0% FX)</option>
+                            <option value="0" data-label="GCash 0%">GCash (0% FX)</option>
+                            <option value="1.85" data-label="BPI +1.85%">BPI (+1.85%)</option>
+                            <option value="2.5" data-label="BDO +2.50%">BDO (+2.50%)</option>
+                            <option value="2.5" data-label="Amex +2.50%">American Express (+2.50%)</option>
+                            <option value="2.5" data-label="SecBank +2.50%">Security Bank (+2.50%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Converted Home Currency Output & Italicized Verdict Note -->
+            <div id="result-card" class="p-5 rounded-2xl border bg-slate-50/70 border-slate-200 theme-transition">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mb-1">
+                    <div class="inline-flex items-center gap-1">
+                        <span>In</span>
+                        <select id="home-currency" aria-label="Home Currency" class="bg-white border border-slate-200 rounded-md px-1.5 py-0.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300 cursor-pointer">
+                            <option value="PHP">Philippine Peso (PHP)</option>
+                            <option value="USD">US Dollar (USD)</option>
+                            <option value="EUR">Euro (EUR)</option>
+                            <option value="AUD">Australian Dollar (AUD)</option>
+                            <option value="GBP">British Pound (GBP)</option>
+                            <option value="CAD">Canadian Dollar (CAD)</option>
+                            <option value="SGD">Singapore Dollar (SGD)</option>
+                        </select>
+                        <span id="home-currency-label" class="sr-only">In Philippine Peso (PHP)</span>
+                    </div>
+                    <span id="unit-rate-display" class="font-mono text-[11px] bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-600">
+                        ₩1,000 KRW ≈ ₱42.02
+                    </span>
+                </div>
+
+                <!-- Active Adjustment Pill Breakdown (Visible when Tax-Free or Card FX is active) -->
+                <div id="adjustment-summary" class="hidden flex flex-wrap items-center gap-1.5 my-1 text-[11px] font-semibold"></div>
+
+                <!-- Large Converted Amount + Stacked Log & Copy Pills -->
+                <div class="flex items-center justify-between gap-2 my-1">
+                    <div class="flex items-baseline gap-1.5 min-w-0">
+                        <span id="home-symbol" class="text-2xl font-bold text-slate-600 shrink-0">₱</span>
+                        <span id="converted-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-all">
+                            420.22
+                        </span>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-stretch gap-1.5">
+                        <button
+                            id="log-spend-btn"
+                            type="button"
+                            title="Log this spend to selected traveler's tally"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 active:scale-95 text-white shadow-sm transition cursor-pointer"
+                        >
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span id="log-btn-label">Log · John</span>
+                        </button>
+                        <button
+                            id="copy-result-btn"
+                            type="button"
+                            title="Copy conversion summary"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-600 transition cursor-pointer"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            <span id="copy-btn-label">Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Italicized Price Verdict Note (Hidden when General is selected) -->
+                <div id="verdict-container" class="hidden mt-3 pt-3 border-t border-slate-200/80 flex items-start gap-2">
+                    <span id="verdict-badge" class="shrink-0 mt-0.5 inline-block px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+                        Fair
+                    </span>
+                    <p id="verdict-note" class="italic text-sm font-medium text-slate-700 leading-snug">
+                        Reasonable — standard meal or everyday buy.
+                    </p>
+                </div>
+
+                <!-- Interactive Philippines Price & Brand Comparison Panel (Active for all non-General categories) -->
+                <div id="ph-compare-panel" class="hidden mt-3 pt-3 border-t border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
+                            🇵🇭 PH Brand & Price Check
+                        </span>
+                        <span id="ph-diff-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
+                            Select or enter PH price
+                        </span>
+                    </div>
+
+                    <!-- Dynamic Category-Specific PH Brand / Item Presets -->
+                    <div class="flex flex-wrap gap-1.5" id="ph-presets">
+                        <!-- Populated dynamically based on selected category -->
+                    </div>
+
+                    <!-- Interactive Brand/Item Search, Custom PH Price Input & Live Web Check -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
+                        <input 
+                            id="ph-item-input" 
+                            type="text" 
+                            placeholder="Brand or item (e.g. Uniqlo, Nike)..." 
+                            class="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        >
+                        <div class="flex items-center gap-1.5">
+                            <div class="relative flex-1 sm:w-28 sm:flex-none">
+                                <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-xs font-bold text-slate-400">₱</span>
+                                <input 
+                                    id="ph-custom-price" 
+                                    type="number" 
+                                    inputmode="decimal"
+                                    placeholder="PH SRP" 
+                                    class="w-full bg-white border border-slate-200 rounded-xl pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                                >
+                            </div>
+                            <button 
+                                id="ph-web-search-btn" 
+                                type="button" 
+                                class="shrink-0 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-900 active:scale-95 transition cursor-pointer"
+                                title="Search live Philippines retail price on Google"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+                                </svg>
+                                <span>PH Web</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Summary Note -->
+                    <p id="ph-compare-note" class="italic text-xs text-slate-600 leading-snug">
+                        Tap a PH brand preset above, enter its Manila price, or tap PH Web to check live prices.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Exchange Rate Update Bar (Requires Internet for Fresh Sync, Falls Back Offline) -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+                <div class="text-xs text-slate-500 leading-tight">
+                    <div id="last-updated-text" class="font-medium text-slate-700">Rates: Built-in default</div>
+                    <div id="sync-subtext" class="text-[11px] text-slate-400">Tap update with Wi-Fi/data for live rates</div>
+                </div>
+
+                <button 
+                    id="update-rates-btn" 
+                    type="button" 
+                    class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 theme-transition cursor-pointer"
+                    style="background-color: #0047A0;"
+                >
+                    <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="update-btn-label">Update Rates</span>
+                </button>
+            </div>
+
+            <!-- Toast Notification Banner for Network Feedback -->
+            <div id="toast-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 theme-transition">
+                <span id="toast-message">Updated successfully!</span>
+            </div>
+
+            <!-- Collapsible Spend Tally & Local Price Cheat Sheet -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+                <!-- Per-Person Spend Tally Drawer -->
+                <div>
+                    <button id="toggle-ledger-btn" type="button" class="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-slate-900 py-1.5 transition cursor-pointer">
+                        <span id="ledger-summary-title">🧾 Spend Tally · Total ₱0</span>
+                        <svg id="ledger-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="ledger-panel" class="hidden mt-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
+                        <!-- Per-traveler breakdown cards -->
+                        <div id="traveler-tally-grid" class="grid grid-cols-3 gap-1.5"></div>
+                        <!-- Recent logged items list -->
+                        <div id="ledger-entries-list" class="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-slate-200/60"></div>
+                        <!-- Ledger Footer Actions -->
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                            <button id="copy-ledger-btn" type="button" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 transition cursor-pointer">
+                                Copy Tally Summary
+                            </button>
+                            <button id="clear-ledger-btn" type="button" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+                                Reset Tally
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typical Local Prices Cheat Sheet -->
+                <div class="pt-1 border-t border-slate-100">
+                    <button id="toggle-cheatsheet-btn" type="button" class="w-full flex items-center justify-between text-xs font-bold text-slate-500 hover:text-slate-800 py-1.5 transition cursor-pointer">
+                        <span id="cheatsheet-title">💡 Typical Local Prices in South Korea</span>
+                        <svg id="cheatsheet-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="cheatsheet-panel" class="hidden mt-2 grid grid-cols-2 gap-2 text-xs">
+                        <!-- Populated dynamically per country -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Tip for Saving Offline -->
+    <p class="mt-4 text-center text-[11px] text-slate-400 max-w-xs leading-relaxed">
+        Tip: Bookmark this page or add it to your phone's Home Screen. Fetched rates are saved automatically for offline subway & street use.
+    </p>
+
+    <script>
+        /**
+         * ASIA TRAVEL CURRENCY & VALUE CHECKER
+         * Self-contained logic with dynamic country color schemes,
+         * real-time API rate syncing (open.er-api.com), localStorage offline caching,
+         * purchasing-power price verdicts, Philippines retail price comparisons,
+         * and per-traveler spend tally tracking (John, Arah, Paolo).
+         */
+
+        // 1. Country Configurations & Flag-Inspired Color Themes
+        const COUNTRIES = {
+            KR: {
+                name: 'South Korea',
+                currency: 'KRW',
+                symbol: '₩',
+                unitBase: 1000,
+                defaultAmount: 10000,
+                taxRefundPct: 8,
+                gradient: 'linear-gradient(135deg, #CD2E3A 0%, #0047A0 100%)',
+                accent: '#0047A0',
+                quickAmounts: [1000, 5000, 10000, 50000],
+                cheatSheet: [
+                    { item: '🚇 Subway / Bus', price: 1400 },
+                    { item: '☕ Iced Americano', price: 2500 },
+                    { item: '🍢 Street Tteokbokki', price: 4500 },
+                    { item: '🍖 K-BBQ (1 person)', price: 16000 }
+                ]
+            },
+            JP: {
+                name: 'Japan',
+                currency: 'JPY',
+                symbol: '¥',
+                unitBase: 100,
+                defaultAmount: 1500,
+                taxRefundPct: 10,
+                gradient: 'linear-gradient(135deg, #BC002D 0%, #7F1D1D 100%)',
+                accent: '#BC002D',
+                quickAmounts: [100, 500, 1000, 5000, 10000],
+                cheatSheet: [
+                    { item: '🍙 Konbini Onigiri', price: 160 },
+                    { item: '🚇 Metro Ride', price: 210 },
+                    { item: '🍜 Bowl of Ramen', price: 980 },
+                    { item: '🍱 Izakaya Dinner', price: 3000 }
+                ]
+            },
+            VN: {
+                name: 'Vietnam',
+                currency: 'VND',
+                symbol: '₫',
+                unitBase: 10000,
+                defaultAmount: 100000,
+                taxRefundPct: 8.5,
+                gradient: 'linear-gradient(135deg, #DA251D 0%, #B45309 100%)',
+                accent: '#DA251D',
+                quickAmounts: [10000, 50000, 100000, 500000],
+                cheatSheet: [
+                    { item: '🥖 Banh Mi', price: 30000 },
+                    { item: '☕ Egg / Iced Coffee', price: 40000 },
+                    { item: '🍜 Bowl of Pho', price: 55000 },
+                    { item: '🚕 GrabCar (5 km)', price: 75000 }
+                ]
+            },
+            SG: {
+                name: 'Singapore',
+                currency: 'SGD',
+                symbol: 'S$',
+                unitBase: 1,
+                defaultAmount: 15,
+                taxRefundPct: 9,
+                gradient: 'linear-gradient(135deg, #EF3340 0%, #991B1B 100%)',
+                accent: '#EF3340',
+                quickAmounts: [2, 5, 10, 20, 50],
+                cheatSheet: [
+                    { item: '🚇 MRT / Bus Ride', price: 1.5 },
+                    { item: '☕ Kopi & Kaya Toast', price: 4.5 },
+                    { item: '🍗 Hawker Chicken Rice', price: 6 },
+                    { item: '🍸 Restaurant Meal', price: 28 }
+                ]
+            },
+            TW: {
+                name: 'Taiwan',
+                currency: 'TWD',
+                symbol: 'NT$',
+                unitBase: 100,
+                defaultAmount: 300,
+                taxRefundPct: 5,
+                gradient: 'linear-gradient(135deg, #000095 0%, #FE0000 100%)',
+                accent: '#000095',
+                quickAmounts: [50, 100, 300, 500, 1000],
+                cheatSheet: [
+                    { item: '🚇 MRT Ride', price: 25 },
+                    { item: '🧋 Bubble Milk Tea', price: 65 },
+                    { item: '🥟 Night Market Snacks', price: 120 },
+                    { item: '🍜 Beef Noodle Soup', price: 180 }
+                ]
+            }
+        };
+
+        // Home Currency Symbols & Labels
+        const HOME_CURRENCIES = {
+            PHP: { symbol: '₱', name: 'Philippine Peso' },
+            USD: { symbol: '$', name: 'US Dollar' },
+            EUR: { symbol: '€', name: 'Euro' },
+            AUD: { symbol: 'A$', name: 'Australian Dollar' },
+            GBP: { symbol: '£', name: 'British Pound' },
+            CAD: { symbol: 'C$', name: 'Canadian Dollar' },
+            SGD: { symbol: 'S$', name: 'Singapore Dollar' }
+        };
+
+        // Category-specific USD thresholds [stealMax, cheapMax, fairMax, expensiveMax], context notes & PH retail brand presets
+        const CATEGORIES = {
+            general: {
+                label: 'conversion',
+                thresholds: null,
+                notes: null,
+                phPresets: []
+            },
+            snack: {
+                label: 'snack',
+                thresholds: [1.5, 3.5, 7, 14],
+                notes: {
+                    steal: 'Total steal — classic street food bargain!',
+                    cheap: 'Very cheap — great price for a quick bite.',
+                    fair: 'Fair price — normal night market or bakery snack.',
+                    expensive: 'Pricey for a snack — trendy café or tourist spot?',
+                    scam: 'Scam alert — way too much for a simple snack!'
+                },
+                phPresets: [
+                    { name: 'Jollibee Yum Burger', php: 45 },
+                    { name: 'Potato Corner Mega', php: 135 },
+                    { name: 'Gong Cha Milk Tea', php: 130 },
+                    { name: '7-Eleven Onigiri', php: 55 }
+                ]
+            },
+            coffee: {
+                label: 'drink',
+                thresholds: [1.8, 3.8, 6.5, 11],
+                notes: {
+                    steal: 'Total steal — cheaper than convenience store coffee!',
+                    cheap: 'Very cheap — solid deal for a café drink or boba.',
+                    fair: 'Fair price — standard specialty café or milk tea rate.',
+                    expensive: 'Expensive drink — hotel lobby or aesthetic rooftop pricing.',
+                    scam: 'Scam alert — nobody should pay this much for one drink!'
+                },
+                phPresets: [
+                    { name: 'Starbucks Latte (Grande)', php: 195 },
+                    { name: 'Zus Spanish Latte', php: 120 },
+                    { name: 'Coco Panda Milk Tea', php: 135 },
+                    { name: 'Pickup Coffee Kape', php: 89 }
+                ]
+            },
+            dinein: {
+                label: 'meal',
+                thresholds: [4, 9, 22, 50],
+                notes: {
+                    steal: 'Total steal — full sit-down meal for pennies!',
+                    cheap: 'Very cheap — awesome local eatery value.',
+                    fair: 'Fair price — standard sit-down restaurant meal.',
+                    expensive: 'Expensive meal — upscale dining or tourist district.',
+                    scam: 'Scam alert — check the bill & zeros for hidden tourist fees!'
+                },
+                phPresets: [
+                    { name: 'Ramen Nagi Butao', php: 450 },
+                    { name: 'Samgyupsalamat Unli', php: 599 },
+                    { name: 'Din Tai Fung Xiao Long Bao', php: 335 },
+                    { name: 'Marugame Beef Udon', php: 245 }
+                ]
+            },
+            transit: {
+                label: 'ride',
+                thresholds: [1.5, 4, 15, 35],
+                notes: {
+                    steal: 'Total steal — super cheap metro, bus, or bike hop!',
+                    cheap: 'Very cheap — great fare for getting across town.',
+                    fair: 'Fair price — normal taxi or express train fare.',
+                    expensive: 'Expensive ride — long distance or airport transfer.',
+                    scam: 'Scam alert — make sure the taxi meter is on!'
+                },
+                phPresets: [
+                    { name: 'MRT / LRT Single Ride', php: 28 },
+                    { name: 'GrabCar Short (5km)', php: 220 },
+                    { name: 'GrabCar Airport / Cross-City', php: 550 },
+                    { name: 'Angkas / MoveIt Ride', php: 95 }
+                ]
+            },
+            apparel: {
+                label: 'clothing',
+                thresholds: [6, 15, 40, 95],
+                notes: {
+                    steal: 'Total steal — night market or thrift jackpot!',
+                    cheap: 'Very cheap — great deal for a top, tee, or basics.',
+                    fair: 'Fair price — standard high-street or boutique apparel.',
+                    expensive: 'Expensive piece — designer label or heavy outerwear.',
+                    scam: 'Scam alert — overpriced unless it’s genuine luxury!'
+                },
+                phPresets: [
+                    { name: 'Uniqlo Airism Oversized Tee', php: 790 },
+                    { name: 'Uniqlo Wide Chino Pants', php: 1990 },
+                    { name: 'Zara Basic Blazer / Top', php: 2495 },
+                    { name: 'GU / H&M Casual Tee', php: 590 }
+                ]
+            },
+            bags_shoes: {
+                label: 'bags/shoes',
+                thresholds: [12, 30, 85, 190],
+                notes: {
+                    steal: 'Total steal — unbelievable deal on bags or footwear!',
+                    cheap: 'Very cheap — solid bargain for everyday shoes or a bag.',
+                    fair: 'Fair price — standard brand sneakers or quality bag.',
+                    expensive: 'Expensive — premium leather or flagship sneaker pricing.',
+                    scam: 'Scam alert — double-check authenticity & zeros!'
+                },
+                phPresets: [
+                    { name: 'Nike Dunk Low', php: 5495 },
+                    { name: 'Adidas Samba OG', php: 6800 },
+                    { name: 'On Cloud 5', php: 8590 },
+                    { name: 'Onitsuka Mexico 66', php: 8500 },
+                    { name: 'Uniqlo Round Mini Bag', php: 790 },
+                    { name: 'Beyond The Vines Dumpling', php: 2390 }
+                ]
+            }
+        };
+
+        // Sensible fallback rates (Base: 1 USD) in case opened completely offline on first launch
+        const FALLBACK_RATES_USD = {
+            USD: 1,
+            PHP: 58.20,
+            KRW: 1385.0,
+            JPY: 153.5,
+            VND: 25400.0,
+            SGD: 1.34,
+            TWD: 32.4,
+            EUR: 0.92,
+            AUD: 1.52,
+            GBP: 0.79,
+            CAD: 1.39
+        };
+
+        const STORAGE_KEY_RATES = 'asia_travel_fx_rates_v1';
+        const STORAGE_KEY_PREFS = 'asia_travel_fx_prefs_v1';
+        const STORAGE_KEY_LEDGER = 'asia_travel_fx_ledger_v1';
+        const TRAVELERS = ['John', 'Arah', 'Paolo'];
+
+        // App State
+        let state = {
+            selectedTraveler: 'John',
+            selectedCountry: 'KR',
+            homeCurrency: 'PHP',
+            selectedCategory: 'general',
+            selectedPhItem: null,
+            taxFreeEnabled: false,
+            cardFxPct: 0,
+            cardLabel: '0% Cash',
+            ratesUSD: { ...FALLBACK_RATES_USD },
+            lastUpdated: null,
+            source: 'default',
+            lastCalculatedSummary: '',
+            lastConvertedSnapshot: null,
+            ledgerEntries: []
+        };
+
+        // Cached DOM References
+        const els = {
+            appCard: document.getElementById('app-card'),
+            headerBanner: document.getElementById('header-banner'),
+            travelerPills: document.querySelectorAll('.traveler-pill'),
+            connectionBadge: document.getElementById('connection-badge'),
+            statusDot: document.getElementById('status-dot'),
+            statusText: document.getElementById('status-text'),
+            wifiSignalBars: document.querySelectorAll('#wifi-signal-bars .wifi-bar'),
+            currentDateDisplay: document.getElementById('current-date-display'),
+            homeCurrencySelect: document.getElementById('home-currency'),
+            countrySelect: document.getElementById('country-select'),
+            localCurrencyLabel: document.getElementById('local-currency-label'),
+            categorySelect: document.getElementById('category-select'),
+            clearBtn: document.getElementById('clear-btn'),
+            localSymbol: document.getElementById('local-symbol'),
+            amountInput: document.getElementById('amount-input'),
+            inputBox: document.getElementById('input-box'),
+            quickPills: document.getElementById('quick-pills'),
+            taxFreeToggle: document.getElementById('tax-free-toggle'),
+            taxFreeDot: document.getElementById('tax-free-dot'),
+            taxFreeLabel: document.getElementById('tax-free-label'),
+            cardFxSelect: document.getElementById('card-fx-select'),
+            homeCurrencyLabel: document.getElementById('home-currency-label'),
+            unitRateDisplay: document.getElementById('unit-rate-display'),
+            adjustmentSummary: document.getElementById('adjustment-summary'),
+            homeSymbol: document.getElementById('home-symbol'),
+            convertedAmount: document.getElementById('converted-amount'),
+            logSpendBtn: document.getElementById('log-spend-btn'),
+            logBtnLabel: document.getElementById('log-btn-label'),
+            copyResultBtn: document.getElementById('copy-result-btn'),
+            copyBtnLabel: document.getElementById('copy-btn-label'),
+            verdictContainer: document.getElementById('verdict-container'),
+            verdictBadge: document.getElementById('verdict-badge'),
+            verdictNote: document.getElementById('verdict-note'),
+            phComparePanel: document.getElementById('ph-compare-panel'),
+            phDiffBadge: document.getElementById('ph-diff-badge'),
+            phPresets: document.getElementById('ph-presets'),
+            phItemInput: document.getElementById('ph-item-input'),
+            phCustomPrice: document.getElementById('ph-custom-price'),
+            phWebSearchBtn: document.getElementById('ph-web-search-btn'),
+            phCompareNote: document.getElementById('ph-compare-note'),
+            lastUpdatedText: document.getElementById('last-updated-text'),
+            syncSubtext: document.getElementById('sync-subtext'),
+            updateRatesBtn: document.getElementById('update-rates-btn'),
+            refreshIcon: document.getElementById('refresh-icon'),
+            updateBtnLabel: document.getElementById('update-btn-label'),
+            toastBanner: document.getElementById('toast-banner'),
+            toastMessage: document.getElementById('toast-message'),
+            toggleLedgerBtn: document.getElementById('toggle-ledger-btn'),
+            ledgerSummaryTitle: document.getElementById('ledger-summary-title'),
+            ledgerChevron: document.getElementById('ledger-chevron'),
+            ledgerPanel: document.getElementById('ledger-panel'),
+            travelerTallyGrid: document.getElementById('traveler-tally-grid'),
+            ledgerEntriesList: document.getElementById('ledger-entries-list'),
+            copyLedgerBtn: document.getElementById('copy-ledger-btn'),
+            clearLedgerBtn: document.getElementById('clear-ledger-btn'),
+            toggleCheatsheetBtn: document.getElementById('toggle-cheatsheet-btn'),
+            cheatsheetTitle: document.getElementById('cheatsheet-title'),
+            cheatsheetChevron: document.getElementById('cheatsheet-chevron'),
+            cheatsheetPanel: document.getElementById('cheatsheet-panel')
+        };
+
+        // Initialize App on Load
+        function init() {
+            loadCachedRates();
+            loadSavedPreferences();
+            loadLedgerEntries();
+            bindEvents();
+            updateTravelerUI();
+            updateCurrentDateDisplay();
+            scheduleDailyDateUpdate();
+            updateOnlineStatus();
+            applyCountryTheme(state.selectedCountry, false);
+            renderPhPresets();
+            renderRateStatus();
+            calculateAndRender();
+            renderLedgerUI();
+            maybeAutoRefreshRates();
+        }
+
+        // Bind User & Network Events
+        function bindEvents() {
+            els.travelerPills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    const name = pill.dataset.traveler;
+                    if (name) {
+                        state.selectedTraveler = name;
+                        updateTravelerUI();
+                        savePreferences();
+                        calculateAndRender();
+                    }
+                });
+            });
+
+            els.countrySelect.addEventListener('change', (e) => {
+                const nextCountry = COUNTRIES[e.target.value] ? e.target.value : 'KR';
+                state.selectedCountry = nextCountry;
+                applyCountryTheme(state.selectedCountry, true);
+                savePreferences();
+                calculateAndRender();
+            });
+
+            els.homeCurrencySelect.addEventListener('change', (e) => {
+                state.homeCurrency = HOME_CURRENCIES[e.target.value] ? e.target.value : 'PHP';
+                savePreferences();
+                calculateAndRender();
+                renderLedgerUI();
+            });
+
+            els.categorySelect.addEventListener('change', (e) => {
+                state.selectedCategory = CATEGORIES[e.target.value] ? e.target.value : 'general';
+                updateTaxFreeButtonUI();
+                state.selectedPhItem = null;
+                els.phCustomPrice.value = '';
+                renderPhPresets();
+                savePreferences();
+                calculateAndRender();
+            });
+
+            els.clearBtn.addEventListener('click', () => {
+                els.amountInput.value = '';
+                els.amountInput.focus();
+                calculateAndRender();
+            });
+
+            els.amountInput.addEventListener('input', () => {
+                calculateAndRender();
+            });
+
+            els.taxFreeToggle.addEventListener('click', () => {
+                state.taxFreeEnabled = !state.taxFreeEnabled;
+                updateTaxFreeButtonUI();
+                savePreferences();
+                calculateAndRender();
+            });
+
+            els.cardFxSelect.addEventListener('change', (e) => {
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                const parsedPct = parseFloat(e.target.value);
+                state.cardFxPct = Number.isFinite(parsedPct) && parsedPct >= 0 ? parsedPct : 0;
+                state.cardLabel = selectedOption ? (selectedOption.dataset.label || '0% Cash') : '0% Cash';
+                savePreferences();
+                calculateAndRender();
+            });
+
+            els.copyResultBtn.addEventListener('click', () => {
+                if (!state.lastCalculatedSummary) return;
+                copyToClipboard(state.lastCalculatedSummary, () => {
+                    const prev = els.copyBtnLabel.textContent;
+                    els.copyBtnLabel.textContent = 'Copied!';
+                    setTimeout(() => {
+                        els.copyBtnLabel.textContent = prev || 'Copy';
+                    }, 1500);
+                });
+            });
+
+            els.logSpendBtn.addEventListener('click', () => {
+                logCurrentSpend();
+            });
+
+            els.toggleLedgerBtn.addEventListener('click', () => {
+                const isHidden = els.ledgerPanel.classList.contains('hidden');
+                els.ledgerPanel.classList.toggle('hidden', !isHidden);
+                els.ledgerChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+
+            els.copyLedgerBtn.addEventListener('click', () => {
+                const summary = buildLedgerShareText();
+                copyToClipboard(summary, () => {
+                    showToast('Copied per-person spend tally!', 'success');
+                });
+            });
+
+            els.clearLedgerBtn.addEventListener('click', () => {
+                if (state.ledgerEntries.length === 0) return;
+                state.ledgerEntries = [];
+                saveLedgerEntries();
+                renderLedgerUI();
+                showToast('Spend tally reset.', 'info');
+            });
+
+            els.phItemInput.addEventListener('input', () => {
+                if (state.selectedPhItem && els.phItemInput.value.trim() !== state.selectedPhItem.name) {
+                    state.selectedPhItem = null;
+                    highlightActivePreset(null);
+                }
+                calculateAndRender();
+            });
+
+            els.phCustomPrice.addEventListener('input', () => {
+                if (els.phCustomPrice.value.trim() !== '') {
+                    state.selectedPhItem = null;
+                    highlightActivePreset(null);
+                }
+                calculateAndRender();
+            });
+
+            els.phWebSearchBtn.addEventListener('click', () => {
+                const queryText = getPhSearchQuery();
+                const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(queryText)}`;
+                window.open(searchUrl, '_blank', 'noopener,noreferrer');
+            });
+
+            els.updateRatesBtn.addEventListener('click', () => {
+                fetchLiveRates();
+            });
+
+            els.toggleCheatsheetBtn.addEventListener('click', () => {
+                const isHidden = els.cheatsheetPanel.classList.contains('hidden');
+                els.cheatsheetPanel.classList.toggle('hidden', !isHidden);
+                els.cheatsheetChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            window.addEventListener('focus', updateCurrentDateDisplay);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    updateCurrentDateDisplay();
+                    updateOnlineStatus();
+                }
+            });
+
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn && typeof conn.addEventListener === 'function') {
+                conn.addEventListener('change', updateOnlineStatus);
+            }
+        }
+
+        // Update active traveler pill styling
+        function updateTravelerUI() {
+            els.travelerPills.forEach((pill) => {
+                const isActive = pill.dataset.traveler === state.selectedTraveler;
+                pill.className = isActive
+                    ? 'traveler-pill px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer'
+                    : 'traveler-pill px-2 py-0.5 rounded-full text-[11px] font-semibold text-white/85 hover:text-white transition cursor-pointer';
+            });
+            if (els.logBtnLabel) {
+                els.logBtnLabel.textContent = `Log · ${state.selectedTraveler}`;
+            }
+        }
+
+        // Format and display current calendar date & year, updating automatically as the day changes
+        function updateCurrentDateDisplay() {
+            if (!els.currentDateDisplay) return;
+            const now = new Date();
+            els.currentDateDisplay.textContent = now.toLocaleDateString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function scheduleDailyDateUpdate() {
+            const now = new Date();
+            const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
+            const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+
+            clearTimeout(scheduleDailyDateUpdate._timer);
+            scheduleDailyDateUpdate._timer = setTimeout(() => {
+                updateCurrentDateDisplay();
+                scheduleDailyDateUpdate();
+            }, msUntilMidnight);
+        }
+
+        // Apply Country Banner Theme, Currency Symbol, Quick Pills & Cheat Sheet
+        function applyCountryTheme(countryCode, setDefaultAmount = true) {
+            const country = COUNTRIES[countryCode] || COUNTRIES.KR;
+            state.selectedCountry = countryCode in COUNTRIES ? countryCode : 'KR';
+
+            if (els.countrySelect.value !== state.selectedCountry) {
+                els.countrySelect.value = state.selectedCountry;
+            }
+
+            els.headerBanner.style.background = country.gradient;
+            els.updateRatesBtn.style.backgroundColor = country.accent;
+
+            els.localCurrencyLabel.textContent = `${country.name} (${country.currency})`;
+            els.localSymbol.textContent = country.symbol;
+            els.taxFreeLabel.textContent = `Tax Refund (-${country.taxRefundPct}%)`;
+            els.taxFreeToggle.title = country.currency === 'JPY'
+                ? 'Japan (since Nov 1, 2026): pay the full price, refund at departure. Minimum ¥5,000 before tax per store per day.'
+                : 'Estimated refund after fees. Rules vary, so verify at the store.';
+
+            if (setDefaultAmount) {
+                els.amountInput.value = String(country.defaultAmount);
+            }
+
+            renderQuickPills(country);
+            renderCheatSheet(country);
+            updateTaxFreeButtonUI();
+        }
+
+        // Render Quick-Add Denomination Buttons for the Selected Country
+        function renderQuickPills(country) {
+            els.quickPills.innerHTML = '';
+            country.quickAmounts.forEach((val) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 transition cursor-pointer';
+                btn.textContent = `+${country.symbol}${formatNumber(val, 0)}`;
+                btn.addEventListener('click', () => {
+                    const currentVal = parseFloat(els.amountInput.value) || 0;
+                    els.amountInput.value = String(currentVal + val);
+                    calculateAndRender();
+                });
+                els.quickPills.appendChild(btn);
+            });
+        }
+
+        // Render Typical Local Prices Cheat Sheet for the Selected Country
+        function renderCheatSheet(country) {
+            els.cheatsheetTitle.textContent = `💡 Typical Local Prices in ${country.name}`;
+            els.cheatsheetPanel.innerHTML = '';
+
+            country.cheatSheet.forEach((entry) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition cursor-pointer';
+                card.innerHTML = `
+                    <div class="font-semibold text-slate-700 truncate">${entry.item}</div>
+                    <div class="font-mono font-bold text-slate-900 mt-0.5">${country.symbol}${formatNumber(entry.price, entry.price % 1 !== 0 ? 1 : 0)}</div>
+                `;
+                card.addEventListener('click', () => {
+                    els.amountInput.value = String(entry.price);
+                    calculateAndRender();
+                });
+                els.cheatsheetPanel.appendChild(card);
+            });
+        }
+
+        // Update Tax-Free Toggle Visual State
+        function updateTaxFreeButtonUI() {
+            const active = Boolean(state.taxFreeEnabled);
+            els.taxFreeToggle.setAttribute('aria-pressed', String(active));
+            if (active) {
+                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer';
+                els.taxFreeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else {
+                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+                els.taxFreeDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+            }
+            syncTaxFreeVisibility();
+        }
+
+        // Tax refunds only apply to goods (clothes, bags, shoes), not food, drinks or transit
+        function taxFreeApplies() {
+            return state.selectedCategory === 'apparel' || state.selectedCategory === 'bags_shoes';
+        }
+
+        function syncTaxFreeVisibility() {
+            els.taxFreeToggle.classList.toggle('hidden', !taxFreeApplies());
+        }
+
+        // Render Category-Specific PH Brand & Item Presets
+        function renderPhPresets() {
+            const cat = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
+            els.phPresets.innerHTML = '';
+
+            if (!cat.phPresets || cat.phPresets.length === 0) return;
+
+            cat.phPresets.forEach((preset) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.dataset.presetName = preset.name;
+                chip.className = 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
+                chip.textContent = `${preset.name} (₱${formatNumber(preset.php, 0)})`;
+                chip.addEventListener('click', () => {
+                    state.selectedPhItem = { name: preset.name, phpPrice: preset.php };
+                    els.phItemInput.value = preset.name;
+                    els.phCustomPrice.value = String(preset.php);
+                    highlightActivePreset(preset.name);
+                    calculateAndRender();
+                });
+                els.phPresets.appendChild(chip);
+            });
+        }
+
+        function highlightActivePreset(activeName) {
+            const chips = els.phPresets.querySelectorAll('.ph-preset-chip');
+            chips.forEach((chip) => {
+                const isSelected = activeName && chip.dataset.presetName === activeName;
+                chip.className = isSelected
+                    ? 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white border border-slate-800 transition cursor-pointer'
+                    : 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
+            });
+        }
+
+        function getPhSearchQuery() {
+            const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const customItem = els.phItemInput.value.trim();
+            if (customItem) {
+                return `${customItem} Philippines price PHP`;
+            }
+            const cat = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
+            return `${country.name} ${cat.label} price Philippines PHP`;
+        }
+
+        // Core Conversion, Verdict & Philippines Price Comparison Logic
+        function calculateAndRender() {
+            try {
+                const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
+
+                const rawAmount = parseFloat(els.amountInput.value);
+                const foreignAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+
+                const refundFactor = (state.taxFreeEnabled && taxFreeApplies()) ? (1 - country.taxRefundPct / 100) : 1;
+                const netForeignAmount = foreignAmount * refundFactor;
+
+                const localPerUsd = state.ratesUSD[country.currency] || FALLBACK_RATES_USD[country.currency] || 1;
+                const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
+                const localToHomeRate = homePerUsd / localPerUsd;
+
+                const fxMultiplier = 1 + ((state.cardFxPct || 0) / 100);
+                const convertedValue = netForeignAmount * localToHomeRate * fxMultiplier;
+
+                els.homeCurrencySelect.value = state.homeCurrency;
+                els.homeCurrencyLabel.textContent = `In ${homeMeta.name} (${state.homeCurrency})`;
+                els.homeSymbol.textContent = homeMeta.symbol;
+
+                const unitConverted = country.unitBase * localToHomeRate * fxMultiplier;
+                const unitDecimals = unitConverted >= 100 ? 0 : (unitConverted >= 10 ? 1 : 2);
+                els.unitRateDisplay.textContent = `${country.symbol}${formatNumber(country.unitBase, 0)} ${country.currency} ≈ ${homeMeta.symbol}${formatNumber(unitConverted, unitDecimals)}`;
+
+                const outDecimals = convertedValue >= 1000 ? 0 : 2;
+                els.convertedAmount.textContent = formatNumber(convertedValue, outDecimals);
+
+                const pills = [];
+                if (state.taxFreeEnabled && taxFreeApplies() && foreignAmount > 0) {
+                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Tax-Free Net: ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
+                }
+                if (state.cardFxPct > 0) {
+                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">${state.cardLabel}</span>`);
+                } else if (els.cardFxSelect.value === '0' && els.cardFxSelect.options[els.cardFxSelect.selectedIndex]?.text.includes('GCash')) {
+                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">GCash 0% FX</span>`);
+                }
+
+                if (pills.length > 0) {
+                    els.adjustmentSummary.innerHTML = pills.join('');
+                    els.adjustmentSummary.classList.remove('hidden');
+                } else {
+                    els.adjustmentSummary.innerHTML = '';
+                    els.adjustmentSummary.classList.add('hidden');
+                }
+
+                state.lastCalculatedSummary = `[${state.selectedTraveler}] ${country.symbol}${formatNumber(foreignAmount, foreignAmount >= 100 ? 0 : 2)} ${country.currency} = ${homeMeta.symbol}${formatNumber(convertedValue, outDecimals)} ${state.homeCurrency}${pills.length ? ' (' + pills.map(p => p.replace(/<[^>]+>/g, '')).join(', ') + ')' : ''}`;
+                state.lastConvertedSnapshot = {
+                    foreignAmount,
+                    netForeignAmount,
+                    foreignSymbol: country.symbol,
+                    foreignCurrency: country.currency,
+                    countryCode: state.selectedCountry,
+                    convertedValue,
+                    homeCurrency: state.homeCurrency,
+                    homeSymbol: homeMeta.symbol,
+                    usdValue: (netForeignAmount / localPerUsd) * fxMultiplier
+                };
+
+                const catConfig = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
+                if (state.selectedCategory === 'general' || !catConfig.thresholds) {
+                    els.verdictContainer.classList.add('hidden');
+                    els.phComparePanel.classList.add('hidden');
+                    return;
+                }
+
+                els.verdictContainer.classList.remove('hidden');
+                const usdEquivalent = netForeignAmount / localPerUsd;
+                const verdict = getVerdict(usdEquivalent, catConfig);
+                els.verdictBadge.textContent = verdict.label;
+                els.verdictBadge.className = `shrink-0 mt-0.5 inline-block px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${verdict.badgeClass}`;
+                els.verdictNote.textContent = verdict.note;
+
+                els.phComparePanel.classList.remove('hidden');
+                updatePhComparison(netForeignAmount, localPerUsd);
+            } catch (err) {
+                console.error('Calculation error:', err);
+            }
+        }
+
+        function getVerdict(usdValue, catConfig) {
+            const [stealMax, cheapMax, fairMax, expensiveMax] = catConfig.thresholds;
+            if (usdValue <= stealMax) {
+                return { label: 'Steal', note: catConfig.notes.steal, badgeClass: 'bg-emerald-100 text-emerald-800' };
+            }
+            if (usdValue <= cheapMax) {
+                return { label: 'Very Cheap', note: catConfig.notes.cheap, badgeClass: 'bg-teal-100 text-teal-800' };
+            }
+            if (usdValue <= fairMax) {
+                return { label: 'Fair', note: catConfig.notes.fair, badgeClass: 'bg-sky-100 text-sky-800' };
+            }
+            if (usdValue <= expensiveMax) {
+                return { label: 'Expensive', note: catConfig.notes.expensive, badgeClass: 'bg-amber-100 text-amber-800' };
+            }
+            return { label: 'Scam Alert', note: catConfig.notes.scam, badgeClass: 'bg-rose-100 text-rose-800' };
+        }
+
+        function updatePhComparison(netForeignAmount, localPerUsd) {
+            const phpPerUsd = state.ratesUSD.PHP || FALLBACK_RATES_USD.PHP;
+            const fxMultiplier = 1 + ((state.cardFxPct || 0) / 100);
+            const foreignInPhp = (netForeignAmount / localPerUsd) * phpPerUsd * fxMultiplier;
+
+            const customPhVal = parseFloat(els.phCustomPrice.value);
+            const phPrice = Number.isFinite(customPhVal) && customPhVal > 0
+                ? customPhVal
+                : (state.selectedPhItem ? state.selectedPhItem.phpPrice : null);
+
+            const itemLabel = els.phItemInput.value.trim() || (state.selectedPhItem ? state.selectedPhItem.name : 'this item');
+
+            if (!phPrice || foreignInPhp <= 0) {
+                els.phDiffBadge.textContent = 'Enter PH price';
+                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700';
+                els.phCompareNote.textContent = `Converted cost is ~₱${formatNumber(foreignInPhp, 0)}. Pick a preset, type a PH price, or tap PH Web.`;
+                return;
+            }
+
+            const diffPhp = phPrice - foreignInPhp;
+            const pctDiff = Math.abs((diffPhp / phPrice) * 100);
+
+            if (diffPhp > 20) {
+                els.phDiffBadge.textContent = `Save ~₱${formatNumber(diffPhp, 0)} (${formatNumber(pctDiff, 0)}% less)`;
+                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
+                els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel}.`;
+            } else if (diffPhp < -20) {
+                els.phDiffBadge.textContent = `+₱${formatNumber(Math.abs(diffPhp), 0)} more than PH`;
+                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800';
+                els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel} — pricier than Manila.`;
+            } else {
+                els.phDiffBadge.textContent = 'About same as PH';
+                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800';
+                els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel}.`;
+            }
+        }
+
+        // Fetch Live Exchange Rates (Requires Internet) & Cache Offline
+        let ratesFetching = false;
+        async function fetchLiveRates(opts) {
+            const silent = !!(opts && opts.silent === true);
+            if (ratesFetching) return;
+            if (!navigator.onLine) {
+                if (!silent) showToast('No internet connection. Using saved/default rates.', 'warn');
+                updateOnlineStatus();
+                return;
+            }
+
+            ratesFetching = true;
+            setLoadingRates(true);
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+                const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (!data || data.result !== 'success' || !data.rates) {
+                    throw new Error('Invalid rate payload');
+                }
+
+                const mergedRates = { ...FALLBACK_RATES_USD };
+                Object.keys(mergedRates).forEach((code) => {
+                    if (typeof data.rates[code] === 'number' && data.rates[code] > 0) {
+                        mergedRates[code] = data.rates[code];
+                    }
+                });
+
+                const nowIso = new Date().toISOString();
+                state.ratesUSD = mergedRates;
+                state.lastUpdated = nowIso;
+                state.source = 'live';
+
+                localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify({
+                    ratesUSD: mergedRates,
+                    lastUpdated: nowIso
+                }));
+
+                renderRateStatus();
+                calculateAndRender();
+                renderLedgerUI();
+                if (!silent) showToast('Live exchange rates updated & cached for offline use!', 'success');
+            } catch (err) {
+                console.error('Rate sync failed:', err);
+                if (!silent) showToast('Could not reach live rate server. Kept current rates.', 'error');
+            } finally {
+                ratesFetching = false;
+                setLoadingRates(false);
+            }
+        }
+
+        // Refresh quietly when opening the app if saved rates are more than 6 hours old
+        function maybeAutoRefreshRates() {
+            const age = state.lastUpdated ? Date.now() - new Date(state.lastUpdated).getTime() : Infinity;
+            if (navigator.onLine && age > 6 * 3600 * 1000) fetchLiveRates({ silent: true });
+        }
+
+        function setLoadingRates(isLoading) {
+            els.updateRatesBtn.disabled = isLoading;
+            els.refreshIcon.classList.toggle('animate-spin-fast', isLoading);
+            els.updateBtnLabel.textContent = isLoading ? 'Syncing...' : 'Update Rates';
+        }
+
+        function loadCachedRates() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_RATES);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.ratesUSD && typeof parsed.ratesUSD.PHP === 'number') {
+                    state.ratesUSD = { ...FALLBACK_RATES_USD, ...parsed.ratesUSD };
+                    state.lastUpdated = parsed.lastUpdated || null;
+                    state.source = 'cached';
+                }
+            } catch (err) {
+                console.warn('Failed reading cached rates:', err);
+            }
+        }
+
+        function loadSavedPreferences() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_PREFS);
+                if (!raw) return;
+                const prefs = JSON.parse(raw);
+                if (prefs.selectedTraveler && TRAVELERS.includes(prefs.selectedTraveler)) {
+                    state.selectedTraveler = prefs.selectedTraveler;
+                }
+                if (prefs.selectedCountry && COUNTRIES[prefs.selectedCountry]) {
+                    state.selectedCountry = prefs.selectedCountry;
+                }
+                if (prefs.homeCurrency && HOME_CURRENCIES[prefs.homeCurrency]) {
+                    state.homeCurrency = prefs.homeCurrency;
+                }
+                if (prefs.selectedCategory && CATEGORIES[prefs.selectedCategory]) {
+                    state.selectedCategory = prefs.selectedCategory;
+                    els.categorySelect.value = prefs.selectedCategory;
+                }
+                if (typeof prefs.taxFreeEnabled === 'boolean') {
+                    state.taxFreeEnabled = prefs.taxFreeEnabled;
+                }
+                if (typeof prefs.cardFxPct === 'number') {
+                    state.cardFxPct = prefs.cardFxPct;
+                }
+                if (typeof prefs.cardLabel === 'string') {
+                    state.cardLabel = prefs.cardLabel;
+                }
+                if (typeof prefs.cardSelectIndex === 'number' && els.cardFxSelect.options[prefs.cardSelectIndex]) {
+                    els.cardFxSelect.selectedIndex = prefs.cardSelectIndex;
+                }
+            } catch (err) {
+                console.warn('Failed reading preferences:', err);
+            }
+        }
+
+        function savePreferences() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+                    selectedTraveler: state.selectedTraveler,
+                    selectedCountry: state.selectedCountry,
+                    homeCurrency: state.homeCurrency,
+                    selectedCategory: state.selectedCategory,
+                    taxFreeEnabled: state.taxFreeEnabled,
+                    cardFxPct: state.cardFxPct,
+                    cardLabel: state.cardLabel,
+                    cardSelectIndex: els.cardFxSelect.selectedIndex
+                }));
+            } catch (err) {
+                console.warn('Failed saving preferences:', err);
+            }
+        }
+
+        // Per-Traveler Spend Ledger Storage & Operations
+        function loadLedgerEntries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LEDGER);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    state.ledgerEntries = parsed;
+                }
+            } catch (err) {
+                console.warn('Failed reading ledger entries:', err);
+            }
+        }
+
+        function saveLedgerEntries() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LEDGER, JSON.stringify(state.ledgerEntries));
+            } catch (err) {
+                console.warn('Failed saving ledger entries:', err);
+            }
+        }
+
+        function logCurrentSpend() {
+            const snap = state.lastConvertedSnapshot;
+            if (!snap || snap.foreignAmount <= 0 || snap.convertedValue <= 0) {
+                showToast('Enter an amount greater than 0 to log.', 'warn');
+                return;
+            }
+
+            const catNames = {
+                general: 'General',
+                snack: 'Snacks',
+                coffee: 'Coffee/Drinks',
+                dinein: 'Meals',
+                transit: 'Transit',
+                apparel: 'Apparel',
+                bags_shoes: 'Bags/Shoes'
+            };
+
+            const customLabel = els.phItemInput ? els.phItemInput.value.trim() : '';
+            const label = customLabel || catNames[state.selectedCategory] || 'Expense';
+
+            const entry = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                traveler: state.selectedTraveler,
+                label,
+                foreignAmount: snap.foreignAmount,
+                foreignSymbol: snap.foreignSymbol,
+                foreignCurrency: snap.foreignCurrency,
+                usdValue: snap.usdValue,
+                timestamp: new Date().toISOString()
+            };
+
+            state.ledgerEntries.unshift(entry);
+            saveLedgerEntries();
+            renderLedgerUI();
+
+            // Expand ledger drawer automatically on log so user sees immediate confirmation
+            els.ledgerPanel.classList.remove('hidden');
+            els.ledgerChevron.style.transform = 'rotate(180deg)';
+            showToast(`Logged ${entry.foreignSymbol}${formatNumber(entry.foreignAmount, entry.foreignAmount >= 100 ? 0 : 2)} under ${entry.traveler}!`, 'success');
+        }
+
+        function removeLedgerEntry(id) {
+            state.ledgerEntries = state.ledgerEntries.filter((item) => item.id !== id);
+            saveLedgerEntries();
+            renderLedgerUI();
+        }
+
+        function renderLedgerUI() {
+            const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
+            const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
+
+            const totalsByTraveler = { John: 0, Arah: 0, Paolo: 0 };
+            let grandTotalHome = 0;
+
+            state.ledgerEntries.forEach((entry) => {
+                const homeAmt = (entry.usdValue || 0) * homePerUsd;
+                if (entry.traveler in totalsByTraveler) {
+                    totalsByTraveler[entry.traveler] += homeAmt;
+                }
+                grandTotalHome += homeAmt;
+            });
+
+            const totalDecimals = grandTotalHome >= 100 ? 0 : 2;
+            els.ledgerSummaryTitle.textContent = `🧾 Spend Tally (${state.ledgerEntries.length}) · Total ${homeMeta.symbol}${formatNumber(grandTotalHome, totalDecimals)}`;
+
+            // Render 3-column traveler cards
+            els.travelerTallyGrid.innerHTML = '';
+            TRAVELERS.forEach((name) => {
+                const amt = totalsByTraveler[name] || 0;
+                const isSelected = name === state.selectedTraveler;
+                const card = document.createElement('div');
+                card.className = isSelected
+                    ? 'p-2 rounded-xl bg-white border-2 border-slate-800 shadow-xs'
+                    : 'p-2 rounded-xl bg-white border border-slate-200/90';
+                card.innerHTML = `
+                    <div class="text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-slate-900' : 'text-slate-400'}">${name}</div>
+                    <div class="font-extrabold text-slate-900 text-xs sm:text-sm mt-0.5 truncate">${homeMeta.symbol}${formatNumber(amt, amt >= 100 ? 0 : 2)}</div>
+                `;
+                els.travelerTallyGrid.appendChild(card);
+            });
+
+            // Render recent entries list
+            els.ledgerEntriesList.innerHTML = '';
+            if (state.ledgerEntries.length === 0) {
+                els.ledgerEntriesList.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2 text-center">No logged expenses yet. Tap "+ Log · ${state.selectedTraveler}" above to track spend.</p>`;
+                return;
+            }
+
+            state.ledgerEntries.forEach((entry) => {
+                const homeAmt = (entry.usdValue || 0) * homePerUsd;
+                const row = document.createElement('div');
+                row.className = 'pt-1.5 first:pt-0 flex items-center justify-between gap-2 text-[11px]';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <span class="inline-block px-1.5 py-0.2 rounded bg-slate-200/80 font-bold text-slate-700 mr-1">${escapeHtml(entry.traveler)}</span>
+                        <span class="font-semibold text-slate-700 truncate">${escapeHtml(entry.label)}</span>
+                        <span class="text-slate-400 ml-1">(${entry.foreignSymbol}${formatNumber(entry.foreignAmount, entry.foreignAmount >= 100 ? 0 : 2)})</span>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-1.5">
+                        <span class="font-bold text-slate-900">${homeMeta.symbol}${formatNumber(homeAmt, homeAmt >= 100 ? 0 : 2)}</span>
+                        <button type="button" aria-label="Delete entry" class="delete-entry-btn text-slate-400 hover:text-rose-600 px-1 font-bold cursor-pointer">×</button>
+                    </div>
+                `;
+                row.querySelector('.delete-entry-btn').addEventListener('click', () => {
+                    removeLedgerEntry(entry.id);
+                });
+                els.ledgerEntriesList.appendChild(row);
+            });
+        }
+
+        function buildLedgerShareText() {
+            const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
+            const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
+            const totals = { John: 0, Arah: 0, Paolo: 0 };
+            let grand = 0;
+
+            state.ledgerEntries.forEach((e) => {
+                const val = (e.usdValue || 0) * homePerUsd;
+                if (e.traveler in totals) totals[e.traveler] += val;
+                grand += val;
+            });
+
+            const lines = [
+                `Travel Ledger Tally (${state.homeCurrency}):`,
+                ...TRAVELERS.map((t) => `• ${t}: ${homeMeta.symbol}${formatNumber(totals[t], totals[t] >= 100 ? 0 : 2)}`),
+                `Total: ${homeMeta.symbol}${formatNumber(grand, grand >= 100 ? 0 : 2)}`
+            ];
+            return lines.join('\n');
+        }
+
+        function renderRateStatus() {
+            const setTone = (stale) => {
+                els.lastUpdatedText.classList.toggle('text-amber-600', stale);
+                els.lastUpdatedText.classList.toggle('text-slate-700', !stale);
+            };
+            if (state.lastUpdated) {
+                const dt = new Date(state.lastUpdated);
+                const formatted = dt.toLocaleString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const days = Math.floor((Date.now() - dt.getTime()) / 86400000);
+                if (days >= 3) {
+                    els.lastUpdatedText.textContent = `Rates are ${days} days old`;
+                    els.syncSubtext.textContent = `Last synced ${formatted}. Tap Update Rates`;
+                    setTone(true);
+                } else {
+                    els.lastUpdatedText.textContent = `Rates synced: ${formatted}`;
+                    els.syncSubtext.textContent = 'Saved offline on this device';
+                    setTone(false);
+                }
+            } else {
+                els.lastUpdatedText.textContent = 'Rates: built-in estimate (outdated)';
+                els.syncSubtext.textContent = 'Tap Update Rates while online before spending';
+                setTone(true);
+            }
+        }
+
+        // Network quality indicator: bars reflect measured response time, not guessed signal strength
+        let connProbeBusy = false;
+        let lastProbeAt = 0;
+        let lastQuality = null; // { bars, ms } | null when no measurement is available
+
+        function paintConnection(label, bars, tone, tip) {
+            const dotColor = { good: 'bg-emerald-400', fair: 'bg-amber-400', poor: 'bg-rose-400' }[tone] || 'bg-emerald-400';
+            els.statusDot.className = `w-1 h-1 rounded-full ${dotColor}`;
+            els.statusText.textContent = label;
+            els.connectionBadge.title = tip;
+            els.wifiSignalBars.forEach((bar, idx) => {
+                const base = bar.className.replace(/bg-[a-z]+-\d+(\/\d+)?/g, '').replace(/bg-white\/\d+/g, '').trim();
+                bar.className = `${base} ${idx < bars ? dotColor : 'bg-white/25'}`;
+            });
+        }
+
+        function renderConnection() {
+            if (!navigator.onLine) {
+                paintConnection('Offline', 0, 'fair', 'No network connection. Using saved rates.');
+                return;
+            }
+            if (lastQuality) {
+                const { bars, ms } = lastQuality;
+                if (bars === 0) {
+                    paintConnection('No internet', 0, 'fair', 'Connected to a network but no internet reached.');
+                } else {
+                    const tone = bars >= 3 ? 'good' : (bars === 2 ? 'fair' : 'poor');
+                    paintConnection('Online', bars, tone, `Connection speed: ~${ms} ms response`);
+                }
+                return;
+            }
+            // No measurement available (e.g. probe blocked): fall back to the browser's own hint
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            let bars = 4;
+            if (conn) {
+                if (conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') bars = 1;
+                else if (conn.effectiveType === '3g') bars = 2;
+                else if (typeof conn.downlink === 'number' && conn.downlink < 2) bars = 3;
+            }
+            paintConnection('Online', bars, bars >= 3 ? 'good' : (bars === 2 ? 'fair' : 'poor'), 'Connected (speed not measured here)');
+        }
+
+        async function probeConnection() {
+            if (!navigator.onLine || connProbeBusy) return;
+            connProbeBusy = true;
+            const t0 = performance.now();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 6000);
+            try {
+                await fetch('https://www.gstatic.com/generate_204?_=' + Date.now(), {
+                    mode: 'no-cors', cache: 'no-store', signal: controller.signal
+                });
+                const ms = Math.round(performance.now() - t0);
+                const bars = ms < 300 ? 4 : (ms < 800 ? 3 : (ms < 2000 ? 2 : 1));
+                lastQuality = { bars, ms };
+            } catch (err) {
+                const elapsed = performance.now() - t0;
+                // Instant failure = request blocked by the host page, not a real network problem
+                lastQuality = elapsed < 120 ? null : { bars: 0, ms: Math.round(elapsed) };
+            } finally {
+                clearTimeout(timer);
+                connProbeBusy = false;
+                lastProbeAt = Date.now();
+                renderConnection();
+            }
+        }
+
+        function updateOnlineStatus() {
+            renderConnection();
+            if (navigator.onLine && Date.now() - lastProbeAt > 3000) probeConnection();
+        }
+
+        setInterval(() => {
+            if (!document.hidden) probeConnection();
+        }, 30000);
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) { renderRateStatus(); maybeAutoRefreshRates(); }
+        });
+        window.addEventListener('online', () => { renderRateStatus(); maybeAutoRefreshRates(); });
+
+        // Non-blocking Toast Banner (replaces alert)
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            if (!els.toastBanner || !els.toastMessage) return;
+            const styles = {
+                success: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200',
+                warn: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200',
+                error: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-rose-50 text-rose-800 border border-rose-200',
+                info: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-slate-100 text-slate-700 border border-slate-200'
+            };
+            els.toastBanner.className = styles[type] || styles.info;
+            els.toastMessage.textContent = message;
+            els.toastBanner.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                els.toastBanner.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Safe iFrame-compatible Clipboard Copy using document.execCommand('copy')
+        function copyToClipboard(text, onSuccess) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                if (ok && typeof onSuccess === 'function') {
+                    onSuccess();
+                }
+            } catch (err) {
+                console.warn('Copy failed:', err);
+            }
+        }
+
+        function formatNumber(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toLocaleString(undefined, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Light / Dark theme: follows the phone's setting until you tap the toggle, then remembers your choice
+        (function () {
+            var KEY = 'asia_travel_fx_theme_v1';
+            var btn = document.getElementById('theme-toggle');
+            var root = document.documentElement;
+            if (!btn) return;
+            function paint() {
+                var dark = root.classList.contains('dark');
+                btn.setAttribute('aria-pressed', String(dark));
+                var lbl = document.getElementById('theme-label');
+                if (lbl) lbl.textContent = dark ? 'Dark mode:' : 'Light mode:';
+                btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            }
+            function hasSaved() {
+                try { return !!localStorage.getItem(KEY); } catch (e) { return false; }
+            }
+            btn.addEventListener('click', function () {
+                var dark = !root.classList.contains('dark');
+                root.classList.toggle('dark', dark);
+                try { localStorage.setItem(KEY, dark ? 'dark' : 'light'); } catch (e) {}
+                paint();
+            });
+            if (window.matchMedia) {
+                var mq = window.matchMedia('(prefers-color-scheme: dark)');
+                var onSys = function (e) {
+                    if (hasSaved()) return;
+                    root.classList.toggle('dark', e.matches);
+                    paint();
+                };
+                if (mq.addEventListener) mq.addEventListener('change', onSys);
+                else if (mq.addListener) mq.addListener(onSys);
+            }
+            paint();
+        })();
+
+        window.onload = function () {
+            init();
+        };
+    </script>
+</body>
+</html>
