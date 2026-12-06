@@ -66,7 +66,7 @@
   const SND = {
     tick: () => tone(1800, 0, 0.04, 'sine', 0.22),
     log: () => { tone(988, 0, 0.12, 'triangle', 0.45); tone(1319, 0.09, 0.35, 'triangle', 0.45); },
-    scam: () => { for (let i = 0; i < 3; i++) { tone(150, i * 0.16, 0.12, 'sawtooth', 0.3); tone(158, i * 0.16, 0.12, 'sawtooth', 0.2); } },
+    scam: () => { tone(220, 0, 0.14, 'triangle', 0.14); tone(165, 0.12, 0.2, 'triangle', 0.14); },
     sync: () => { tone(784, 0, 0.1, 'sine', 0.35); tone(1175, 0.09, 0.3, 'sine', 0.35); },
     fail: () => tone(196, 0, 0.3, 'sine', 0.5, 110),
     copy: () => { tone(660, 0, 0.14, 'triangle', 0.4); tone(880, 0.06, 0.12, 'triangle', 0.3); },
@@ -234,4 +234,3 @@
     if (el) el.addEventListener('click', () => play('copy', 'copy'));
   });
 })();
-
