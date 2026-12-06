@@ -20,8 +20,6 @@
     <meta name="apple-mobile-web-app-title" content="John Arah Pasyal">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="github_icon_180x180.PNG">
-    <link rel="icon" type="image/png" href="icon-192.png">
-    <link rel="manifest" href="manifest.webmanifest">
     <!-- Tailwind: loads from the CDN, then keeps a copy on this device so styling still works offline -->
     <script>
         (function () {
@@ -156,14 +154,6 @@
         /* Native dropdown lists */
         html.dark #country-select option { color: #f1f5f9; background-color: #1e293b; }
     </style>
-    <script>
-        // Offline support + installable app (only runs when hosted over https)
-        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('./sw.js').catch(function () {});
-            });
-        }
-    </script>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 bg-slate-100 text-slate-900">
 
@@ -220,9 +210,14 @@
             <!-- Destination Country Dropdown Selector -->
             <div class="relative z-10">
                 <div class="flex items-baseline justify-between gap-2 mb-1.5 pl-[17px] pr-3.5">
-                    <label for="country-select" class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">
-                        Destination
-                    </label>
+                    <div class="flex items-baseline gap-1.5 min-w-0">
+                        <label for="country-select" class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">
+                            Destination
+                        </label>
+                        <span aria-hidden="true" class="text-[10px] text-white/40">·</span>
+                        <span id="destination-time" title="Current local time at your destination" class="text-[10px] uppercase tracking-wider text-white/75 font-semibold whitespace-nowrap tabular-nums"></span>
+                        <span id="weather-icon" role="img" aria-label="Current weather" class="hidden self-center inline-flex items-center text-white/75"></span>
+                    </div>
                     <span id="current-date-display" style="font-variant-caps: small-caps;" class="text-[10px] tracking-wider text-white/75 font-semibold whitespace-nowrap"></span>
                 </div>
                 <div class="relative">
@@ -262,7 +257,8 @@
                                 <option value="dinein">🍜 Meals</option>
                                 <option value="transit">🚇 Transit / Taxi</option>
                                 <option value="apparel">👕 Apparel / Clothes</option>
-                                <option value="bags_shoes">👟 Bags / Shoes</option>
+                                <option value="shoes">👟 Shoes</option>
+                                <option value="bags">👜 Bags</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-500">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -296,8 +292,24 @@
 
                 <!-- Compact Travel Adjustments: Tax-Free Refund & Card FX Buffer -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-200/60">
-                    <!-- Country-Specific Tax-Free Toggle -->
-                    <button 
+                    <!-- Left: swap currency + country-specific tax refund toggle (stretches to the row height so edges line up with the card pill) -->
+                    <div class="self-stretch flex items-stretch gap-1.5">
+                        <!-- Swap currency: one compact two-line pill (symbols over caption), same border/radius/colors as the other pills -->
+                        <button id="swap-btn" type="button" aria-pressed="false" title="Swap currency: enter your budget and see the most you can pay locally"
+                            class="shrink-0 inline-flex items-stretch active:scale-95 transition cursor-pointer">
+                            <span class="flex flex-col items-center justify-center gap-[3px] px-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+                                <span class="inline-flex items-center gap-1 text-[11px] leading-none font-semibold">
+                                    <span id="swap-from">₩</span>
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h12m0 0l-3-3m3 3l-3 3M17 17H5m0 0l3-3m-3 3l3 3"></path>
+                                    </svg>
+                                    <span id="swap-to">₱</span>
+                                </span>
+                                <span id="swap-label" class="text-[9px] leading-none font-normal text-slate-500 whitespace-nowrap">Swap currency</span>
+                            </span>
+                        </button>
+                        <!-- Country-Specific Tax-Free Toggle -->
+                        <button 
                         id="tax-free-toggle" 
                         type="button" 
                         aria-pressed="false"
@@ -306,17 +318,26 @@
                         <span id="tax-free-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                         <span id="tax-free-label">Tax-Free (-8%)</span>
                     </button>
+                    </div>
 
-                    <!-- Credit Card Foreign Transaction Fee Selector -->
+                    <!-- Credit Card Foreign Transaction Fee Selector (unchanged) -->
                     <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 ml-auto">
                         <span class="text-[11px] font-semibold text-slate-400">💳 Card:</span>
-                        <select id="card-fx-select" aria-label="Card Foreign Transaction Fee" class="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer">
+                        <select id="card-fx-select" aria-label="Card Foreign Transaction Fee" title="Foreign transaction fee per card, lowest to highest. Check your own card's fee schedule." class="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer">
                             <option value="0" data-label="0% Cash">Cash (0% FX)</option>
                             <option value="0" data-label="GCash 0%">GCash (0% FX)</option>
+                            <option value="1.85" data-label="Amex Explorer +1.85%">Amex Explorer (+1.85%)</option>
                             <option value="1.85" data-label="BPI +1.85%">BPI (+1.85%)</option>
-                            <option value="2.5" data-label="BDO +2.50%">BDO (+2.50%)</option>
-                            <option value="2.5" data-label="Amex +2.50%">American Express (+2.50%)</option>
+                            <option value="1.85" data-label="Metrobank Travel +1.85%">Metrobank Travel (+1.85%)</option>
+                            <option value="1.85" data-label="RCBC Signature +1.85%">RCBC Signature (+1.85%)</option>
+                            <option value="2.5" data-label="BDO Gold +2.50%">BDO Gold (+2.50%)</option>
+                            <option value="2.5" data-label="BDO Visa +2.50%">BDO Visa (+2.50%)</option>
+                            <option value="2.5" data-label="EastWest Visa +2.50%">EastWest Visa (+2.50%)</option>
+                            <option value="2.5" data-label="PNB Platinum +2.50%">PNB Platinum (+2.50%)</option>
                             <option value="2.5" data-label="SecBank +2.50%">Security Bank (+2.50%)</option>
+                            <option value="2.5" data-label="Union Bank +2.50%">Union Bank (+2.50%)</option>
+                            <option value="3" data-label="HSBC +3.00%">HSBC (+3.00%)</option>
+                            <option value="3" data-label="RCBC JCB Platinum +3.00%">RCBC JCB Platinum (+3.00%)</option>
                         </select>
                     </div>
                 </div>
@@ -343,18 +364,22 @@
                     </span>
                 </div>
 
-                <!-- Active Adjustment Pill Breakdown (Visible when Tax-Free or Card FX is active) -->
-                <div id="adjustment-summary" class="hidden flex flex-wrap items-center gap-1.5 my-1 text-[11px] font-semibold"></div>
+                <!-- Two columns: left = card/refund pills + amount (can grow), right = Log/Copy pinned to the top so they never move -->
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <!-- Active Adjustment Pills (appear only when Tax Refund or a card/GCash fee is active) -->
+                        <div id="adjustment-summary" class="hidden flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-semibold"></div>
 
-                <!-- Large Converted Amount + Stacked Log & Copy Pills -->
-                <div class="flex items-center justify-between gap-2 my-1">
-                    <div class="flex items-baseline gap-1.5 min-w-0">
+                        <!-- Large Converted Amount -->
+                        <div class="flex items-baseline gap-1.5 min-w-0 mt-2">
                         <span id="home-symbol" class="text-2xl font-bold text-slate-600 shrink-0">₱</span>
                         <span id="converted-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-all">
                             420.22
                         </span>
                     </div>
-                    <div class="shrink-0 flex flex-col items-stretch gap-1.5">
+                    </div>
+                    <!-- Stacked Log & Copy Pills (fixed position) -->
+                    <div class="shrink-0 flex flex-col items-stretch gap-1.5 mt-1">
                         <button
                             id="log-spend-btn"
                             type="button"
@@ -534,6 +559,10 @@
             KR: {
                 name: 'South Korea',
                 currency: 'KRW',
+                tz: 'Asia/Seoul',
+                tzAbbr: 'KST',
+                geo: [37.5665, 126.978],
+                city: 'Seoul',
                 symbol: '₩',
                 unitBase: 1000,
                 defaultAmount: 10000,
@@ -551,6 +580,10 @@
             JP: {
                 name: 'Japan',
                 currency: 'JPY',
+                tz: 'Asia/Tokyo',
+                tzAbbr: 'JST',
+                geo: [35.6762, 139.6503],
+                city: 'Tokyo',
                 symbol: '¥',
                 unitBase: 100,
                 defaultAmount: 1500,
@@ -568,6 +601,10 @@
             VN: {
                 name: 'Vietnam',
                 currency: 'VND',
+                tz: 'Asia/Ho_Chi_Minh',
+                tzAbbr: 'ICT',
+                geo: [10.8231, 106.6297],
+                city: 'Ho Chi Minh City',
                 symbol: '₫',
                 unitBase: 10000,
                 defaultAmount: 100000,
@@ -585,6 +622,10 @@
             SG: {
                 name: 'Singapore',
                 currency: 'SGD',
+                tz: 'Asia/Singapore',
+                tzAbbr: 'SGT',
+                geo: [1.3521, 103.8198],
+                city: 'Singapore',
                 symbol: 'S$',
                 unitBase: 1,
                 defaultAmount: 15,
@@ -602,6 +643,10 @@
             TW: {
                 name: 'Taiwan',
                 currency: 'TWD',
+                tz: 'Asia/Taipei',
+                tzAbbr: 'TST',
+                geo: [25.033, 121.5654],
+                city: 'Taipei',
                 symbol: 'NT$',
                 unitBase: 100,
                 defaultAmount: 300,
@@ -619,6 +664,10 @@
         };
 
         // Home Currency Symbols & Labels
+        // Swap mode helpers: size of the "unit" shown in the rate chip and quick-add amounts per home currency
+        const HOME_UNIT = { PHP: 100 };
+        const HOME_QUICK = { PHP: [100, 500, 1000, 5000], default: [5, 10, 50, 100] };
+
         const HOME_CURRENCIES = {
             PHP: { symbol: '₱', name: 'Philippine Peso' },
             USD: { symbol: '$', name: 'US Dollar' },
@@ -722,13 +771,13 @@
                     { name: 'GU / H&M Casual Tee', php: 590 }
                 ]
             },
-            bags_shoes: {
-                label: 'bags/shoes',
-                thresholds: [12, 30, 85, 190],
+            shoes: {
+                label: 'shoes',
+                thresholds: [15, 35, 90, 190],
                 notes: {
-                    steal: 'Total steal — unbelievable deal on bags or footwear!',
-                    cheap: 'Very cheap — solid bargain for everyday shoes or a bag.',
-                    fair: 'Fair price — standard brand sneakers or quality bag.',
+                    steal: 'Total steal — unbelievable deal on footwear!',
+                    cheap: 'Very cheap — solid bargain for everyday shoes.',
+                    fair: 'Fair price — standard brand sneakers or quality shoes.',
                     expensive: 'Expensive — premium leather or flagship sneaker pricing.',
                     scam: 'Scam alert — double-check authenticity & zeros!'
                 },
@@ -736,23 +785,40 @@
                     { name: 'Nike Dunk Low', php: 5495 },
                     { name: 'Adidas Samba OG', php: 6800 },
                     { name: 'On Cloud 5', php: 8590 },
-                    { name: 'Onitsuka Mexico 66', php: 8500 },
+                    { name: 'Onitsuka Mexico 66', php: 8500 }
+                ]
+            },
+            bags: {
+                label: 'bag',
+                thresholds: [8, 25, 75, 200],
+                notes: {
+                    steal: 'Total steal — unbelievable deal on a bag!',
+                    cheap: 'Very cheap — solid bargain for an everyday bag.',
+                    fair: 'Fair price — standard high-street or mid-range bag.',
+                    expensive: 'Expensive — premium leather or designer-label pricing.',
+                    scam: 'Scam alert — double-check authenticity & zeros!'
+                },
+                phPresets: [
                     { name: 'Uniqlo Round Mini Bag', php: 790 },
-                    { name: 'Beyond The Vines Dumpling', php: 2390 }
+                    { name: 'H&M Shoulder Bag', php: 2490 },
+                    { name: 'Beyond The Vines Dumpling', php: 2390 },
+                    { name: 'Charles & Keith Shoulder Bag', php: 3799 },
+                    { name: 'Longchamp Le Pliage M Tote', php: 9800 }
                 ]
             }
         };
 
-        // Sensible fallback rates (Base: 1 USD) in case opened completely offline on first launch
+        // Fallback rates (Base: 1 USD), used only until the first live sync. Approximate market levels, late Nov / early Dec 2026.
+        // VND, AUD, GBP and CAD were not re-checked.
         const FALLBACK_RATES_USD = {
             USD: 1,
-            PHP: 58.20,
-            KRW: 1385.0,
-            JPY: 153.5,
+            PHP: 63.6,
+            KRW: 1326.0,
+            JPY: 159.7,
             VND: 25400.0,
-            SGD: 1.34,
-            TWD: 32.4,
-            EUR: 0.92,
+            SGD: 1.29,
+            TWD: 32.9,
+            EUR: 0.91,
             AUD: 1.52,
             GBP: 0.79,
             CAD: 1.39
@@ -777,6 +843,9 @@
             lastUpdated: null,
             source: 'default',
             lastCalculatedSummary: '',
+            reverseMode: false,
+            preSwap: null,
+            swapSetValue: null,
             lastConvertedSnapshot: null,
             ledgerEntries: []
         };
@@ -791,6 +860,8 @@
             statusText: document.getElementById('status-text'),
             wifiSignalBars: document.querySelectorAll('#wifi-signal-bars .wifi-bar'),
             currentDateDisplay: document.getElementById('current-date-display'),
+            destinationTime: document.getElementById('destination-time'),
+            weatherIcon: document.getElementById('weather-icon'),
             homeCurrencySelect: document.getElementById('home-currency'),
             countrySelect: document.getElementById('country-select'),
             localCurrencyLabel: document.getElementById('local-currency-label'),
@@ -800,6 +871,10 @@
             amountInput: document.getElementById('amount-input'),
             inputBox: document.getElementById('input-box'),
             quickPills: document.getElementById('quick-pills'),
+            swapBtn: document.getElementById('swap-btn'),
+            swapLabel: document.getElementById('swap-label'),
+            swapFrom: document.getElementById('swap-from'),
+            swapTo: document.getElementById('swap-to'),
             taxFreeToggle: document.getElementById('tax-free-toggle'),
             taxFreeDot: document.getElementById('tax-free-dot'),
             taxFreeLabel: document.getElementById('tax-free-label'),
@@ -887,6 +962,7 @@
             els.homeCurrencySelect.addEventListener('change', (e) => {
                 state.homeCurrency = HOME_CURRENCIES[e.target.value] ? e.target.value : 'PHP';
                 savePreferences();
+                renderQuickPills();
                 calculateAndRender();
                 renderLedgerUI();
             });
@@ -918,11 +994,8 @@
                 calculateAndRender();
             });
 
-            els.cardFxSelect.addEventListener('change', (e) => {
-                const selectedOption = e.target.options[e.target.selectedIndex];
-                const parsedPct = parseFloat(e.target.value);
-                state.cardFxPct = Number.isFinite(parsedPct) && parsedPct >= 0 ? parsedPct : 0;
-                state.cardLabel = selectedOption ? (selectedOption.dataset.label || '0% Cash') : '0% Cash';
+            els.cardFxSelect.addEventListener('change', () => {
+                applyCardFeeSelection();
                 savePreferences();
                 calculateAndRender();
             });
@@ -995,6 +1068,27 @@
                 els.cheatsheetChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
             });
 
+            els.swapBtn.addEventListener('click', () => {
+                const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                const snap = state.lastConvertedSnapshot;
+                const goingReverse = !state.reverseMode;
+                let next = '';
+                // Swapping straight back without editing restores exactly what was typed before (no rounding drift)
+                const untouched = state.preSwap && state.preSwap.reverse === goingReverse && els.amountInput.value === state.swapSetValue;
+                if (untouched) {
+                    next = state.preSwap.typed;
+                } else if (snap && snap.foreignAmount > 0) {
+                    const carry = goingReverse ? snap.convertedValue : snap.foreignAmount;
+                    next = String(carry >= 100 ? Math.round(carry) : Number(carry.toFixed(2)));
+                }
+                state.preSwap = { reverse: state.reverseMode, typed: els.amountInput.value };
+                state.reverseMode = goingReverse;
+                els.amountInput.value = next;
+                state.swapSetValue = next;
+                renderQuickPills(country);
+                calculateAndRender();
+            });
+
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
             window.addEventListener('focus', updateCurrentDateDisplay);
@@ -1024,27 +1118,113 @@
             }
         }
 
-        // Format and display current calendar date & year, updating automatically as the day changes
+        // ===== Live weather at the destination (Open-Meteo, no key). Icon is the same 12px size as the theme moon icon =====
+        const STORAGE_KEY_WEATHER = 'asia_travel_fx_weather_v1';
+        const WEATHER_ICONS = {
+            off: '<path d="M22.61 16.95A5 5 0 0018 10h-1.26a8 8 0 00-7.05-6M5 5a8 8 0 004 15h9a5 5 0 001.7-.3"></path><path d="M1 1l22 22"></path>',
+            sun: "<circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4\"></path>",
+            moon: "<path d=\"M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z\"></path>",
+            cloudsun: "<circle cx=\"8\" cy=\"8\" r=\"3\"></circle><path d=\"M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7\"></path><path d=\"M18.5 20H10a4 4 0 01-.4-7.98A5.5 5.5 0 0120.1 13.3 3.4 3.4 0 0118.5 20z\"></path>",
+            cloudmoon: "<path transform=\"translate(0.5 0) scale(0.62)\" stroke-width=\"3.8\" d=\"M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z\"></path><path d=\"M18.5 20H10a4 4 0 01-.4-7.98A5.5 5.5 0 0120.1 13.3 3.4 3.4 0 0118.5 20z\"></path>",
+            cloud: "<path d=\"M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z\"></path>",
+            fog: "<path d=\"M3 8h18M3 12h18M6 16h12M9 20h6\"></path>",
+            rain: "<path d=\"M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25\"></path><path d=\"M8 13v8M12 15v8M16 13v8\"></path>",
+            snow: "<path d=\"M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25\"></path><path d=\"M8 16h.01M8 20h.01M12 18h.01M12 22h.01M16 16h.01M16 20h.01\"></path>",
+            storm: "<path d=\"M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9\"></path><path d=\"M13 11l-4 6h6l-4 6\"></path>"
+        };
+        const WEATHER_LABELS = {
+            sun: 'Clear', moon: 'Clear night', cloudsun: 'Partly cloudy', cloudmoon: 'Partly cloudy', cloud: 'Cloudy',
+            fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', off: 'Weather unavailable (needs internet)'
+        };
+
+        function weatherKind(code, isDay) {
+            if (code === 0 || code === 1) return isDay ? 'sun' : 'moon';
+            if (code === 2) return isDay ? 'cloudsun' : 'cloudmoon';
+            if (code === 45 || code === 48) return 'fog';
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+            if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+            if (code >= 95) return 'storm';
+            return 'cloud';
+        }
+
+        // Shows the last known weather for the selected country (up to 6 hours old), or hides the icon
+        function renderWeather() {
+            const el = els.weatherIcon;
+            if (!el) return;
+            let entry = null;
+            try {
+                const all = JSON.parse(localStorage.getItem(STORAGE_KEY_WEATHER) || '{}');
+                entry = all[state.selectedCountry] || null;
+            } catch (err) {}
+            const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const fresh = entry && Date.now() - entry.ts <= 6 * 3600 * 1000;
+            const kind = fresh ? weatherKind(entry.code, entry.isDay) : 'off';
+            const temp = fresh && Number.isFinite(entry.temp) ? ` · ${Math.round(entry.temp)}°C` : '';
+            const text = fresh ? `${WEATHER_LABELS[kind]}${temp} (${country.city})` : WEATHER_LABELS.off;
+            el.classList.toggle('opacity-50', !fresh);
+            el.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${WEATHER_ICONS[kind]}</svg>`;
+            el.title = text;
+            el.setAttribute('aria-label', text);
+            el.classList.remove('hidden');
+        }
+
+        let weatherFetching = false;
+        async function fetchWeather() {
+            const code = state.selectedCountry;
+            const c = COUNTRIES[code];
+            if (!c || !c.geo || !navigator.onLine || weatherFetching) return;
+            weatherFetching = true;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 6000);
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.geo[0]}&longitude=${c.geo[1]}&current=temperature_2m,weather_code,is_day&timezone=auto`;
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const cur = data && data.current;
+                if (!cur || typeof cur.weather_code !== 'number') throw new Error('Invalid weather payload');
+                let all = {};
+                try { all = JSON.parse(localStorage.getItem(STORAGE_KEY_WEATHER) || '{}'); } catch (err) {}
+                all[code] = { code: cur.weather_code, isDay: cur.is_day === 1, temp: cur.temperature_2m, ts: Date.now() };
+                localStorage.setItem(STORAGE_KEY_WEATHER, JSON.stringify(all));
+            } catch (err) {
+                // Offline or blocked: keep showing the last known weather (if recent), never an error
+            } finally {
+                clearTimeout(timer);
+                weatherFetching = false;
+                renderWeather();
+            }
+        }
+
+        // Show the destination's local time and date (they roll over together, at the destination's midnight)
         function updateCurrentDateDisplay() {
             if (!els.currentDateDisplay) return;
             const now = new Date();
-            els.currentDateDisplay.textContent = now.toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
+            const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const dateOpts = { month: 'short', day: 'numeric', year: 'numeric' };
+            const timeOpts = { hour: 'numeric', minute: '2-digit' };
+            let dateText, timeText;
+            try {
+                dateText = now.toLocaleDateString(undefined, { ...dateOpts, timeZone: country.tz });
+                timeText = `${now.toLocaleTimeString(undefined, { ...timeOpts, timeZone: country.tz })} ${country.tzAbbr}`;
+            } catch (err) {
+                // Very old browsers without time zone support: fall back to the device clock
+                dateText = now.toLocaleDateString(undefined, dateOpts);
+                timeText = now.toLocaleTimeString(undefined, timeOpts);
+            }
+            els.currentDateDisplay.textContent = dateText;
+            if (els.destinationTime) els.destinationTime.textContent = timeText;
         }
 
+        // Tick once a minute, right after the minute changes
         function scheduleDailyDateUpdate() {
             const now = new Date();
-            const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
-            const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
-
+            const msToNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 250;
             clearTimeout(scheduleDailyDateUpdate._timer);
             scheduleDailyDateUpdate._timer = setTimeout(() => {
                 updateCurrentDateDisplay();
                 scheduleDailyDateUpdate();
-            }, msUntilMidnight);
+            }, msToNextMinute);
         }
 
         // Apply Country Banner Theme, Currency Symbol, Quick Pills & Cheat Sheet
@@ -1067,22 +1247,29 @@
                 : 'Estimated refund after fees. Rules vary, so verify at the store.';
 
             if (setDefaultAmount) {
-                els.amountInput.value = String(country.defaultAmount);
+                els.amountInput.value = String(state.reverseMode ? homeBudgetFor(country.defaultAmount, country) : country.defaultAmount);
             }
 
             renderQuickPills(country);
             renderCheatSheet(country);
+            updateCurrentDateDisplay();
+            renderWeather();
+            fetchWeather();
             updateTaxFreeButtonUI();
         }
 
         // Render Quick-Add Denomination Buttons for the Selected Country
         function renderQuickPills(country) {
+            country = country || COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
+            const amounts = state.reverseMode ? (HOME_QUICK[state.homeCurrency] || HOME_QUICK.default) : country.quickAmounts;
+            const sym = state.reverseMode ? homeMeta.symbol : country.symbol;
             els.quickPills.innerHTML = '';
-            country.quickAmounts.forEach((val) => {
+            amounts.forEach((val) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 transition cursor-pointer';
-                btn.textContent = `+${country.symbol}${formatNumber(val, 0)}`;
+                btn.textContent = `+${sym}${formatNumber(val, 0)}`;
                 btn.addEventListener('click', () => {
                     const currentVal = parseFloat(els.amountInput.value) || 0;
                     els.amountInput.value = String(currentVal + val);
@@ -1106,7 +1293,7 @@
                     <div class="font-mono font-bold text-slate-900 mt-0.5">${country.symbol}${formatNumber(entry.price, entry.price % 1 !== 0 ? 1 : 0)}</div>
                 `;
                 card.addEventListener('click', () => {
-                    els.amountInput.value = String(entry.price);
+                    els.amountInput.value = String(state.reverseMode ? homeBudgetFor(entry.price, country) : entry.price);
                     calculateAndRender();
                 });
                 els.cheatsheetPanel.appendChild(card);
@@ -1129,7 +1316,7 @@
 
         // Tax refunds only apply to goods (clothes, bags, shoes), not food, drinks or transit
         function taxFreeApplies() {
-            return state.selectedCategory === 'apparel' || state.selectedCategory === 'bags_shoes';
+            return ['apparel', 'shoes', 'bags'].includes(state.selectedCategory);
         }
 
         function syncTaxFreeVisibility() {
@@ -1181,48 +1368,107 @@
         }
 
         // Core Conversion, Verdict & Philippines Price Comparison Logic
+        // Reads the card fee dropdown into state
+        function applyCardFeeSelection() {
+            const opt = els.cardFxSelect.options[els.cardFxSelect.selectedIndex];
+            const v = parseFloat(els.cardFxSelect.value);
+            state.cardFxPct = Number.isFinite(v) && v >= 0 ? v : 0;
+            state.cardLabel = opt ? (opt.dataset.label || '0% Cash') : '0% Cash';
+        }
+
+        // Line the highlighted card/refund pills up with the left edge of the "In ... (PHP)" box above them
+        function alignAdjustmentSummary() {
+            const row = els.adjustmentSummary;
+            if (!row || row.classList.contains('hidden')) return;
+            row.style.marginLeft = '0px';
+            const off = Math.round(els.homeCurrencySelect.getBoundingClientRect().left - row.getBoundingClientRect().left);
+            row.style.marginLeft = Math.max(0, off) + 'px';
+        }
+        window.addEventListener('resize', alignAdjustmentSummary);
+
+        // Current exchange math shared by the converter, quick buttons and cheat sheet
+        function currentRates(country) {
+            const localPerUsd = state.ratesUSD[country.currency] || FALLBACK_RATES_USD[country.currency] || 1;
+            const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
+            return {
+                localPerUsd,
+                homePerUsd,
+                localToHomeRate: homePerUsd / localPerUsd,
+                fxMultiplier: 1 + ((state.cardFxPct || 0) / 100),
+                refundFactor: (state.taxFreeEnabled && taxFreeApplies()) ? (1 - country.taxRefundPct / 100) : 1
+            };
+        }
+
+        // What a local sticker price costs in your own currency (used to fill the input in swap mode)
+        function homeBudgetFor(localPrice, country) {
+            const r = currentRates(country);
+            const v = localPrice * r.refundFactor * r.localToHomeRate * r.fxMultiplier;
+            return v >= 100 ? Math.round(v) : Number(v.toFixed(2));
+        }
+
         function calculateAndRender() {
             try {
                 const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
                 const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
 
                 const rawAmount = parseFloat(els.amountInput.value);
-                const foreignAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+                const typedAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+                const reverse = state.reverseMode;
 
-                const refundFactor = (state.taxFreeEnabled && taxFreeApplies()) ? (1 - country.taxRefundPct / 100) : 1;
+                const { localPerUsd, localToHomeRate, fxMultiplier, refundFactor } = currentRates(country);
+
+                // Normal: the typed number is the local sticker price.
+                // Swapped: the typed number is your budget in your own currency, and we solve for the most you can pay locally.
+                const foreignAmount = reverse ? typedAmount / (localToHomeRate * fxMultiplier * refundFactor) : typedAmount;
                 const netForeignAmount = foreignAmount * refundFactor;
-
-                const localPerUsd = state.ratesUSD[country.currency] || FALLBACK_RATES_USD[country.currency] || 1;
-                const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
-                const localToHomeRate = homePerUsd / localPerUsd;
-
-                const fxMultiplier = 1 + ((state.cardFxPct || 0) / 100);
                 const convertedValue = netForeignAmount * localToHomeRate * fxMultiplier;
 
                 els.homeCurrencySelect.value = state.homeCurrency;
-                els.homeCurrencyLabel.textContent = `In ${homeMeta.name} (${state.homeCurrency})`;
-                els.homeSymbol.textContent = homeMeta.symbol;
+                els.localCurrencyLabel.textContent = reverse
+                    ? `${homeMeta.name} (${state.homeCurrency})`
+                    : `${country.name} (${country.currency})`;
+                els.localSymbol.textContent = reverse ? homeMeta.symbol : country.symbol;
+                els.homeCurrencyLabel.textContent = reverse
+                    ? `Most you can pay in ${country.name} (${country.currency})`
+                    : `In ${homeMeta.name} (${state.homeCurrency})`;
+                els.homeSymbol.textContent = reverse ? country.symbol : homeMeta.symbol;
+                els.swapBtn.title = reverse
+                    ? `Swap currency back: enter ${country.currency} and see ${state.homeCurrency}`
+                    : `Swap currency: enter your ${state.homeCurrency} budget and see the most you can pay in ${country.currency}`;
+                els.swapFrom.textContent = reverse ? homeMeta.symbol : country.symbol;
+                els.swapTo.textContent = reverse ? country.symbol : homeMeta.symbol;
+                els.swapBtn.setAttribute('aria-pressed', String(reverse));
 
-                const unitConverted = country.unitBase * localToHomeRate * fxMultiplier;
-                const unitDecimals = unitConverted >= 100 ? 0 : (unitConverted >= 10 ? 1 : 2);
-                els.unitRateDisplay.textContent = `${country.symbol}${formatNumber(country.unitBase, 0)} ${country.currency} ≈ ${homeMeta.symbol}${formatNumber(unitConverted, unitDecimals)}`;
+                if (reverse) {
+                    const homeUnit = HOME_UNIT[state.homeCurrency] || 1;
+                    const unitLocal = homeUnit / (localToHomeRate * fxMultiplier);
+                    const unitLocalDecimals = unitLocal >= 100 ? 0 : (unitLocal >= 10 ? 1 : 2);
+                    els.unitRateDisplay.textContent = `${homeMeta.symbol}${formatNumber(homeUnit, 0)} ${state.homeCurrency} ≈ ${country.symbol}${formatNumber(unitLocal, unitLocalDecimals)}`;
+                } else {
+                    const unitConverted = country.unitBase * localToHomeRate * fxMultiplier;
+                    const unitDecimals = unitConverted >= 100 ? 0 : (unitConverted >= 10 ? 1 : 2);
+                    els.unitRateDisplay.textContent = `${country.symbol}${formatNumber(country.unitBase, 0)} ${country.currency} ≈ ${homeMeta.symbol}${formatNumber(unitConverted, unitDecimals)}`;
+                }
 
                 const outDecimals = convertedValue >= 1000 ? 0 : 2;
-                els.convertedAmount.textContent = formatNumber(convertedValue, outDecimals);
+                els.convertedAmount.textContent = reverse
+                    ? formatNumber(foreignAmount, foreignAmount >= 100 ? 0 : 2)
+                    : formatNumber(convertedValue, outDecimals);
 
                 const pills = [];
                 if (state.taxFreeEnabled && taxFreeApplies() && foreignAmount > 0) {
-                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Tax-Free Net: ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
+                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-emerald-100 text-emerald-800">Tax-Free Net: ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
                 }
                 if (state.cardFxPct > 0) {
-                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">${state.cardLabel}</span>`);
+                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-amber-100 text-amber-800">${state.cardLabel}</span>`);
                 } else if (els.cardFxSelect.value === '0' && els.cardFxSelect.options[els.cardFxSelect.selectedIndex]?.text.includes('GCash')) {
-                    pills.push(`<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">GCash 0% FX</span>`);
+                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-sky-100 text-sky-800">GCash 0% FX</span>`);
                 }
 
                 if (pills.length > 0) {
                     els.adjustmentSummary.innerHTML = pills.join('');
                     els.adjustmentSummary.classList.remove('hidden');
+                    alignAdjustmentSummary();
                 } else {
                     els.adjustmentSummary.innerHTML = '';
                     els.adjustmentSummary.classList.add('hidden');
@@ -1242,7 +1488,7 @@
                 };
 
                 const catConfig = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
-                if (state.selectedCategory === 'general' || !catConfig.thresholds) {
+                if (state.selectedCategory === 'general' || !catConfig.thresholds || reverse) {
                     els.verdictContainer.classList.add('hidden');
                     els.phComparePanel.classList.add('hidden');
                     return;
@@ -1357,11 +1603,13 @@
                 const nowIso = new Date().toISOString();
                 state.ratesUSD = mergedRates;
                 state.lastUpdated = nowIso;
+                state.providerUpdated = typeof data.time_last_update_unix === 'number' ? data.time_last_update_unix * 1000 : null;
                 state.source = 'live';
 
                 localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify({
                     ratesUSD: mergedRates,
-                    lastUpdated: nowIso
+                    lastUpdated: nowIso,
+                    providerUpdated: state.providerUpdated
                 }));
 
                 renderRateStatus();
@@ -1377,10 +1625,10 @@
             }
         }
 
-        // Refresh quietly when opening the app if saved rates are more than 6 hours old
+        // Refresh quietly whenever the app is opened or reconnects if saved rates are more than 1 hour old
         function maybeAutoRefreshRates() {
             const age = state.lastUpdated ? Date.now() - new Date(state.lastUpdated).getTime() : Infinity;
-            if (navigator.onLine && age > 6 * 3600 * 1000) fetchLiveRates({ silent: true });
+            if (navigator.onLine && age > 3600 * 1000) fetchLiveRates({ silent: true });
         }
 
         function setLoadingRates(isLoading) {
@@ -1397,6 +1645,7 @@
                 if (parsed && parsed.ratesUSD && typeof parsed.ratesUSD.PHP === 'number') {
                     state.ratesUSD = { ...FALLBACK_RATES_USD, ...parsed.ratesUSD };
                     state.lastUpdated = parsed.lastUpdated || null;
+                    state.providerUpdated = parsed.providerUpdated || null;
                     state.source = 'cached';
                 }
             } catch (err) {
@@ -1418,6 +1667,7 @@
                 if (prefs.homeCurrency && HOME_CURRENCIES[prefs.homeCurrency]) {
                     state.homeCurrency = prefs.homeCurrency;
                 }
+                if (prefs.selectedCategory === 'bags_shoes') prefs.selectedCategory = 'shoes';
                 if (prefs.selectedCategory && CATEGORIES[prefs.selectedCategory]) {
                     state.selectedCategory = prefs.selectedCategory;
                     els.categorySelect.value = prefs.selectedCategory;
@@ -1425,15 +1675,13 @@
                 if (typeof prefs.taxFreeEnabled === 'boolean') {
                     state.taxFreeEnabled = prefs.taxFreeEnabled;
                 }
-                if (typeof prefs.cardFxPct === 'number') {
-                    state.cardFxPct = prefs.cardFxPct;
-                }
+                // Restore the card by name (not position) so a changed list can never pick the wrong fee
                 if (typeof prefs.cardLabel === 'string') {
-                    state.cardLabel = prefs.cardLabel;
+                    const opts = [...els.cardFxSelect.options];
+                    const idx = opts.findIndex((o) => o.dataset.label === prefs.cardLabel);
+                    els.cardFxSelect.selectedIndex = idx >= 0 ? idx : 0;
                 }
-                if (typeof prefs.cardSelectIndex === 'number' && els.cardFxSelect.options[prefs.cardSelectIndex]) {
-                    els.cardFxSelect.selectedIndex = prefs.cardSelectIndex;
-                }
+                applyCardFeeSelection();
             } catch (err) {
                 console.warn('Failed reading preferences:', err);
             }
@@ -1448,8 +1696,7 @@
                     selectedCategory: state.selectedCategory,
                     taxFreeEnabled: state.taxFreeEnabled,
                     cardFxPct: state.cardFxPct,
-                    cardLabel: state.cardLabel,
-                    cardSelectIndex: els.cardFxSelect.selectedIndex
+                    cardLabel: state.cardLabel
                 }));
             } catch (err) {
                 console.warn('Failed saving preferences:', err);
@@ -1492,6 +1739,8 @@
                 dinein: 'Meals',
                 transit: 'Transit',
                 apparel: 'Apparel',
+                shoes: 'Shoes',
+                bags: 'Bags',
                 bags_shoes: 'Bags/Shoes'
             };
 
@@ -1628,7 +1877,9 @@
                     setTone(true);
                 } else {
                     els.lastUpdatedText.textContent = `Rates synced: ${formatted}`;
-                    els.syncSubtext.textContent = 'Saved offline on this device';
+                    els.syncSubtext.textContent = state.providerUpdated
+                        ? `Market rates dated ${new Date(state.providerUpdated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · saved offline`
+                        : 'Saved offline on this device';
                     setTone(false);
                 }
             } else {
@@ -1717,7 +1968,9 @@
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) { renderRateStatus(); maybeAutoRefreshRates(); }
         });
-        window.addEventListener('online', () => { renderRateStatus(); maybeAutoRefreshRates(); });
+        window.addEventListener('online', () => { renderRateStatus(); maybeAutoRefreshRates(); fetchWeather(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchWeather(); });
+        setInterval(() => { if (!document.hidden) fetchWeather(); }, 15 * 60 * 1000);
 
         // Non-blocking Toast Banner (replaces alert)
         let toastTimer = null;
