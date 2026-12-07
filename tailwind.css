@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@source "./index.html";
+@source "./fx.js";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Ensure utility .hidden always wins over display utilities like flex/inline-flex */
+.hidden {
+  display: none !important;
+}

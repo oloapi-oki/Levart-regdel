@@ -12,44 +12,33 @@
             } catch (e) {}
         })();
     </script>
-    <title>John Arah Pasyal</title>
-    <!-- Tailwind CSS for clean, responsive mobile-first styling -->
+    <title>John Arah Pasyal — Travel Ledger</title>
+    <meta name="description" content="Mobile currency converter, price verdict checker, Philippines price comparison, and per-traveler spend tally for Asia trips.">
+    <meta property="og:title" content="John Arah Pasyal — Travel Ledger">
+    <meta property="og:description" content="Mobile currency converter, price verdict checker, Philippines price comparison, and per-traveler spend tally for Asia trips.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="John Arah Pasyal">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="github_icon_180x180.PNG">
-    <!-- Tailwind: loads from the CDN, then keeps a copy on this device so styling still works offline -->
-    <script>
-        (function () {
-            var KEY = 'asia_travel_tw_cache_v1';
-            var SRC = 'https://cdn.tailwindcss.com/3.4.17';
-            var cached = null;
-            try { cached = localStorage.getItem(KEY); } catch (e) {}
-            if (cached) {
-                var s = document.createElement('script');
-                s.text = cached;
-                document.head.appendChild(s);
-                return;
-            }
-            document.write('<script src="' + SRC + '"><\/script>');
-            window.addEventListener('load', function () {
-                if (!navigator.onLine) return;
-                fetch(SRC).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
-                    if (txt && txt.length > 50000) { try { localStorage.setItem(KEY, txt); } catch (e) {} }
-                }).catch(function () {});
-            });
-        })();
-    </script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
             -webkit-tap-highlight-color: transparent;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
 
         /* Smooth theme transitions across cards, badges, and buttons */
@@ -142,6 +131,7 @@
         html.dark #app-card > :not(#header-banner) .text-teal-800 { color: #5eead4; }
         html.dark #app-card > :not(#header-banner) .text-sky-800 { color: #7dd3fc; }
         html.dark #app-card > :not(#header-banner) .text-amber-800 { color: #fcd34d; }
+        html.dark #app-card > :not(#header-banner) .text-amber-600 { color: #fbbf24; }
         html.dark #app-card > :not(#header-banner) .text-rose-800 { color: #fda4af; }
         html.dark #app-card > :not(#header-banner) .text-rose-700 { color: #fda4af; }
         html.dark #app-card > :not(#header-banner) .text-rose-600 { color: #fb7185; }
@@ -150,9 +140,27 @@
         html.dark #app-card > :not(#header-banner) .border-emerald-300 { border-color: rgba(16,185,129,.4); }
         html.dark #app-card > :not(#header-banner) .border-amber-200 { border-color: rgba(245,158,11,.4); }
         html.dark #app-card > :not(#header-banner) .border-rose-200 { border-color: rgba(244,63,94,.4); }
+        html.dark #traveler-tally-grid .tally-card { background-color: #1a273d; border-color: #4b6587; }
+        html.dark #traveler-tally-grid .tally-card:hover { background-color: #22324d; border-color: #607da3; }
+        html.dark #ledger-entries-list .ledger-traveler-pill { background-color: #1a273d; border-color: #4b6587; color: #e2e8f0; }
+        html.dark #app-card > :not(#header-banner) .bg-blue-100 { background-color: rgba(59,130,246,.22); }
+        html.dark #app-card > :not(#header-banner) .text-blue-800 { color: #93c5fd; }
+        #split-toggle-btn[aria-pressed="true"] { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+        #split-toggle-btn[aria-pressed="true"]:hover { background-color: #1d4ed8; }
+        html.dark #app-card > :not(#header-banner) #split-toggle-btn[aria-pressed="true"] { background-color: #2563eb; border-color: #60a5fa; color: #ffffff; }
+        html.dark #app-card > :not(#header-banner) #split-toggle-btn[aria-pressed="true"]:hover { background-color: #3b82f6; }
 
         /* Native dropdown lists */
         html.dark #country-select option { color: #f1f5f9; background-color: #1e293b; }
+
+        /* PWA install button & iOS guide modal in dark mode */
+        html.dark #pwa-install-btn { background-color: #1e293b; border-color: #334155; color: #e2e8f0; }
+        html.dark #pwa-install-btn:hover { background-color: #273449; }
+        html.dark #ios-install-card { background-color: #0f172a; border-color: #1e293b; color: #e2e8f0; }
+        html.dark #ios-install-card h3 { color: #f1f5f9; }
+        html.dark #ios-install-card p { color: #cbd5e1; }
+        html.dark #ios-install-close { background-color: #1e293b; color: #f1f5f9; border-color: #334155; }
+        html.dark #ios-install-close:hover { background-color: #273449; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 bg-slate-100 text-slate-900">
@@ -168,7 +176,7 @@
 
             <!-- Row 1: Title (left) + Online status & theme pills (right) -->
             <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
-                <h1 style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;" class="text-lg font-extrabold tracking-tight uppercase text-white drop-shadow-sm leading-none whitespace-nowrap">
+                <h1 id="app-title" class="text-[15px] sm:text-base font-extrabold tracking-[-0.02em] uppercase text-white drop-shadow-sm leading-none whitespace-nowrap">
                     Travel Ledger
                 </h1>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -216,7 +224,7 @@
                         </label>
                         <span aria-hidden="true" class="text-[10px] text-white/40">·</span>
                         <span id="destination-time" title="Current local time at your destination" class="text-[10px] uppercase tracking-wider text-white/75 font-semibold whitespace-nowrap tabular-nums"></span>
-                        <span id="weather-icon" role="img" aria-label="Current weather" class="hidden self-center inline-flex items-center text-white/75"></span>
+                        <button id="weather-icon" type="button" aria-label="Current weather" class="hidden self-center inline-flex items-center gap-1 text-[10px] tracking-wider text-white/85 hover:text-white font-semibold whitespace-nowrap tabular-nums cursor-pointer transition"></button>
                     </div>
                     <span id="current-date-display" style="font-variant-caps: small-caps;" class="text-[10px] tracking-wider text-white/75 font-semibold whitespace-nowrap"></span>
                 </div>
@@ -244,24 +252,26 @@
             <!-- Foreign Amount Input Card -->
             <div id="input-box" class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 focus-within:border-blue-600 theme-transition">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span id="local-currency-label" class="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
+                    <span id="local-currency-label" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
                         South Korea (KRW)
                     </span>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <!-- Compact Spending Category Selector -->
                         <div class="relative">
-                            <select id="category-select" aria-label="Item Category" class="appearance-none bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 font-semibold text-xs rounded-lg pl-2.5 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-slate-300 cursor-pointer theme-transition">
+                            <select id="category-select" aria-label="Item Category" class="appearance-none bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 font-semibold text-[11px] leading-tight rounded-lg pl-2 pr-5 py-1 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-slate-300 cursor-pointer theme-transition">
                                 <option value="general">🏷️ General</option>
-                                <option value="snack">🍢 Snacks</option>
-                                <option value="coffee">☕ Coffee / Drinks</option>
+                                <option value="souvenirs">🎁 Souvenirs</option>
+                                <option value="coffee">☕ Coffee &amp; Beverages</option>
                                 <option value="dinein">🍜 Meals</option>
-                                <option value="transit">🚇 Transit / Taxi</option>
-                                <option value="apparel">👕 Apparel / Clothes</option>
+                                <option value="transit">🚌 Transportation</option>
+                                <option value="electronics">📸 Electronics</option>
+                                <option value="apparel">👕 Clothing &amp; Apparel</option>
                                 <option value="shoes">👟 Shoes</option>
                                 <option value="bags">👜 Bags</option>
+                                <option value="health">🧴 Health &amp; Lifestyle</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-500">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                                 </svg>
                             </div>
@@ -280,8 +290,7 @@
                         type="number" 
                         inputmode="decimal" 
                         placeholder="0" 
-                        value="10000"
-                        class="w-full bg-transparent text-3xl sm:text-4xl font-extrabold text-slate-900 focus:outline-none tracking-tight"
+                        class="w-full bg-transparent text-3xl sm:text-4xl font-extrabold text-slate-900 focus:outline-none tracking-tight tabular-nums"
                     >
                 </div>
 
@@ -292,12 +301,12 @@
 
                 <!-- Compact Travel Adjustments: Tax-Free Refund & Card FX Buffer -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-200/60">
-                    <!-- Left: swap currency + country-specific tax refund toggle (stretches to the row height so edges line up with the card pill) -->
-                    <div class="self-stretch flex items-stretch gap-1.5">
+                    <!-- Left: swap currency + unstretched tax refund pill matching quick-add currency pill size -->
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <!-- Swap currency: one compact two-line pill (symbols over caption), same border/radius/colors as the other pills -->
                         <button id="swap-btn" type="button" aria-pressed="false" title="Swap currency: enter your budget and see the most you can pay locally"
                             class="shrink-0 inline-flex items-stretch active:scale-95 transition cursor-pointer">
-                            <span class="flex flex-col items-center justify-center gap-[3px] px-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+                            <span class="flex flex-col items-center justify-center gap-[3px] px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
                                 <span class="inline-flex items-center gap-1 text-[11px] leading-none font-semibold">
                                     <span id="swap-from">₩</span>
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -308,16 +317,30 @@
                                 <span id="swap-label" class="text-[9px] leading-none font-normal text-slate-500 whitespace-nowrap">Swap currency</span>
                             </span>
                         </button>
-                        <!-- Country-Specific Tax-Free Toggle -->
-                        <button 
-                        id="tax-free-toggle" 
-                        type="button" 
-                        aria-pressed="false"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-                    >
-                        <span id="tax-free-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-                        <span id="tax-free-label">Tax-Free (-8%)</span>
-                    </button>
+                        <!-- Country-Specific Tax-Free Toggle + Rule Info Trigger -->
+                        <div id="tax-free-wrap" class="inline-flex items-center gap-1">
+                            <button 
+                                id="tax-free-toggle" 
+                                type="button" 
+                                aria-pressed="false"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                            >
+                                <span id="tax-free-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                                <span id="tax-free-label">Tax Refund (-8%)</span>
+                            </button>
+                            <button
+                                id="tax-free-info-btn"
+                                type="button"
+                                aria-label="View country tax-free rules"
+                                title="View country tax-free minimum spend and rules"
+                                class="inline-flex items-center justify-center w-[26px] h-[26px] rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path stroke-linecap="round" d="M12 16v-4m0-3.5h.01"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Credit Card Foreign Transaction Fee Selector (unchanged) -->
@@ -326,9 +349,9 @@
                         <select id="card-fx-select" aria-label="Card Foreign Transaction Fee" title="Foreign transaction fee per card, lowest to highest. Check your own card's fee schedule." class="bg-transparent text-[11px] font-bold text-slate-700 focus:outline-none cursor-pointer">
                             <option value="0" data-label="0% Cash">Cash (0% FX)</option>
                             <option value="0" data-label="GCash 0%">GCash (0% FX)</option>
+                            <option value="1.75" data-label="Metrobank Travel +1.75%">Metrobank Travel (+1.75%)</option>
                             <option value="1.85" data-label="Amex Explorer +1.85%">Amex Explorer (+1.85%)</option>
                             <option value="1.85" data-label="BPI +1.85%">BPI (+1.85%)</option>
-                            <option value="1.75" data-label="Metrobank Travel +1.75%">Metrobank Travel (+1.75%)</option>
                             <option value="1.85" data-label="RCBC Signature +1.85%">RCBC Signature (+1.85%)</option>
                             <option value="2.5" data-label="BDO Gold +2.50%">BDO Gold (+2.50%)</option>
                             <option value="2.5" data-label="BDO Visa +2.50%">BDO Visa (+2.50%)</option>
@@ -345,9 +368,10 @@
 
             <!-- Converted Home Currency Output & Italicized Verdict Note -->
             <div id="result-card" class="p-5 rounded-2xl border bg-slate-50/70 border-slate-200 theme-transition">
-                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mb-1">
-                    <div class="inline-flex items-center gap-1">
-                        <span>In</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 mb-1">
+                    <div class="inline-flex flex-wrap items-center gap-1 min-w-0">
+                        <span id="reverse-target-badge" class="hidden font-bold text-slate-700">Max in KRW</span>
+                        <span id="result-direction-prefix">In</span>
                         <select id="home-currency" aria-label="Home Currency" class="bg-white border border-slate-200 rounded-md px-1.5 py-0.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300 cursor-pointer">
                             <option value="PHP">Philippine Peso (PHP)</option>
                             <option value="USD">US Dollar (USD)</option>
@@ -359,7 +383,7 @@
                         </select>
                         <span id="home-currency-label" class="sr-only">In Philippine Peso (PHP)</span>
                     </div>
-                    <span id="unit-rate-display" class="font-mono text-[11px] bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-600">
+                    <span id="unit-rate-display" class="font-mono tabular-nums text-[11px] bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-600">
                         ₩1,000 KRW ≈ ₱42.02
                     </span>
                 </div>
@@ -373,7 +397,7 @@
                         <!-- Large Converted Amount -->
                         <div class="flex items-baseline gap-1.5 min-w-0 mt-2">
                         <span id="home-symbol" class="text-2xl font-bold text-slate-600 shrink-0">₱</span>
-                        <span id="converted-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 break-all">
+                        <span id="converted-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 break-all">
                             420.22
                         </span>
                     </div>
@@ -402,6 +426,15 @@
                             </svg>
                             <span id="copy-btn-label">Copy</span>
                         </button>
+                        <button
+                            id="split-toggle-btn"
+                            type="button"
+                            aria-pressed="false"
+                            title="Split expense equally among John, Arah & Paolo"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-600 transition cursor-pointer"
+                        >
+                            <span id="split-btn-label">÷3 Split</span>
+                        </button>
                     </div>
                 </div>
 
@@ -421,15 +454,15 @@
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
                             🇵🇭 PH Brand & Price Check
                         </span>
-                        <span id="ph-diff-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
-                            Select or enter PH price
-                        </span>
                     </div>
 
                     <!-- Dynamic Category-Specific PH Brand / Item Presets -->
                     <div class="flex flex-wrap gap-1.5" id="ph-presets">
                         <!-- Populated dynamically based on selected category -->
                     </div>
+
+                    <!-- Duty-Free & Airport Tax Info Banner (Active for Souvenirs) -->
+                    <div id="souvenir-dutyfree-info" class="hidden rounded-xl px-2.5 py-2 bg-white border border-slate-200/80 text-[11px] text-slate-600 leading-snug"></div>
 
                     <!-- Interactive Brand/Item Search, Custom PH Price Input & Live Web Check -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
@@ -464,17 +497,23 @@
                         </div>
                     </div>
 
-                    <!-- Comparison Summary Note -->
-                    <p id="ph-compare-note" class="italic text-xs text-slate-600 leading-snug">
-                        Tap a PH brand preset above, enter its Manila price, or tap PH Web to check live prices.
-                    </p>
+                    <!-- Comparison Result Badge & Summary Note (Badge hidden until a PH price is selected or entered) -->
+                    <div class="flex items-start gap-2">
+                        <span id="ph-diff-badge" class="hidden shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700"></span>
+                        <p id="ph-compare-note" class="italic text-xs text-slate-600 leading-snug">
+                            Tap a PH brand preset above, enter its Manila price, or tap PH Web to check live prices.
+                        </p>
+                    </div>
                 </div>
             </div>
 
             <!-- Exchange Rate Update Bar (Requires Internet for Fresh Sync, Falls Back Offline) -->
             <div class="flex items-center justify-between gap-3 pt-1">
-                <div class="text-xs text-slate-500 leading-tight">
-                    <div id="last-updated-text" class="font-medium text-slate-700">Rates: Built-in default</div>
+                <div class="text-xs text-slate-500 leading-tight min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <div id="last-updated-text" class="font-medium text-slate-700">Rates: Built-in default</div>
+                        <span id="rate-delta-badge" class="hidden font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.5 rounded-md"></span>
+                    </div>
                     <div id="sync-subtext" class="text-[11px] text-slate-400">Tap update with Wi-Fi/data for live rates</div>
                 </div>
 
@@ -492,8 +531,9 @@
             </div>
 
             <!-- Toast Notification Banner for Network Feedback -->
-            <div id="toast-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 theme-transition">
+            <div id="toast-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-2 theme-transition">
                 <span id="toast-message">Updated successfully!</span>
+                <div id="toast-actions" class="hidden shrink-0 flex items-center gap-1.5"></div>
             </div>
 
             <!-- Collapsible Spend Tally & Local Price Cheat Sheet -->
@@ -512,13 +552,27 @@
                         <!-- Recent logged items list -->
                         <div id="ledger-entries-list" class="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-slate-200/60"></div>
                         <!-- Ledger Footer Actions -->
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
-                            <button id="copy-ledger-btn" type="button" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 transition cursor-pointer">
-                                Copy Tally Summary
-                            </button>
-                            <button id="clear-ledger-btn" type="button" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
-                                Reset Tally
-                            </button>
+                        <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <button id="copy-ledger-btn" type="button" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 transition cursor-pointer">
+                                    Copy Tally Summary
+                                </button>
+                                <button id="clear-ledger-btn" type="button" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+                                    Reset Tally
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button id="export-ledger-json-btn" type="button" title="Download full Spend Tally backup as JSON" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                                    Export JSON
+                                </button>
+                                <button id="export-ledger-csv-btn" type="button" title="Download Spend Tally spreadsheet as CSV" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                                    Export CSV
+                                </button>
+                                <button id="import-ledger-json-btn" type="button" title="Restore or merge a Spend Tally JSON backup" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                                    Import JSON
+                                </button>
+                                <input id="import-ledger-file" type="file" accept=".json,application/json" class="hidden" aria-label="Import Spend Tally JSON backup">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -545,6 +599,32 @@
         Tip: Bookmark this page or add it to your phone's Home Screen. Fetched rates are saved automatically for offline subway & street use.
     </p>
 
+    <!-- In-App PWA Install Prompt (Hidden when already installed) -->
+    <div id="pwa-install-wrap" class="hidden mt-2.5 flex justify-center">
+        <button id="pwa-install-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 shadow-xs hover:bg-slate-50 active:scale-95 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+            </svg>
+            <span id="pwa-install-label">Install Offline App</span>
+        </button>
+    </div>
+
+    <!-- iOS Safari Add-to-Home-Screen Guide Modal -->
+    <div id="ios-install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+        <div id="ios-install-card" class="w-full max-w-xs rounded-2xl bg-white border border-slate-200 p-5 shadow-xl text-slate-900 space-y-3">
+            <h3 id="ios-install-title" class="text-sm font-extrabold tracking-tight">Install on iPhone / iPad</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                1. Tap the <strong>Share</strong> button in Safari's toolbar.<br>
+                2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>
+                3. Launch from your Home Screen for full offline use.
+            </p>
+            <button id="ios-install-close" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 transition cursor-pointer">
+                Got it
+            </button>
+        </div>
+    </div>
+
+    <script src="ledger-math.js"></script>
     <script>
         /**
          * ASIA TRAVEL CURRENCY & VALUE CHECKER
@@ -567,6 +647,9 @@
                 unitBase: 1000,
                 defaultAmount: 10000,
                 taxRefundPct: 8,
+                taxRefundMin: 15000,
+                taxRefundRule: 'South Korea Tax-Free (~8%): Min ₩15,000 per single receipt at participating tax-free stores.',
+                airportDutyFree: 'Airports (ICN/GMP/PUS): Lotte, Shilla & Shinsegae Duty-Free are 0% VAT with ₩0 min; city Tax-Free (~8%) starts at ₩15,000.',
                 gradient: 'linear-gradient(135deg, #CD2E3A 0%, #0047A0 100%)',
                 accent: '#0047A0',
                 quickAmounts: [1000, 5000, 10000, 50000],
@@ -588,6 +671,9 @@
                 unitBase: 100,
                 defaultAmount: 1500,
                 taxRefundPct: 10,
+                taxRefundMin: 5000,
+                taxRefundRule: 'Japan Tax-Free (10%): Min ¥5,000 before tax (¥5,500 sticker) per store/day. Keep passport handy for tax-free.',
+                airportDutyFree: 'Airports (NRT/HND/KIX/FUK): Airport Duty-Free is 10% tax-free with ¥0 min; city Tax-Free souvenirs require ¥5,000+ (sealed bag).',
                 gradient: 'linear-gradient(135deg, #BC002D 0%, #7F1D1D 100%)',
                 accent: '#BC002D',
                 quickAmounts: [100, 500, 1000, 5000, 10000],
@@ -609,6 +695,9 @@
                 unitBase: 10000,
                 defaultAmount: 100000,
                 taxRefundPct: 8.5,
+                taxRefundMin: 2000000,
+                taxRefundRule: 'Vietnam Tax-Free (~8.5% VAT): Min ₫2,000,000 same store/day. Keep items unused for customs check.',
+                airportDutyFree: 'Airports (SGN/HAN/DAD): SASCO & Airport Duty-Free are VAT-free (₫0 min); city VAT refund (~8.5%) requires ₫2,000,000+ same day.',
                 gradient: 'linear-gradient(135deg, #DA251D 0%, #B45309 100%)',
                 accent: '#DA251D',
                 quickAmounts: [10000, 50000, 100000, 500000],
@@ -630,6 +719,9 @@
                 unitBase: 1,
                 defaultAmount: 15,
                 taxRefundPct: 9,
+                taxRefundMin: 100,
+                taxRefundRule: 'Singapore Tax-Free (9% GST, ~7% net after eTRS fee): Min S$100 incl. GST (up to 3 same-day receipts at the same store).',
+                airportDutyFree: 'Airports (SIN Changi): Lotte & iShopChangi Duty-Free are 9% GST-free (S$0 min); city eTRS GST refund starts at S$100.',
                 gradient: 'linear-gradient(135deg, #EF3340 0%, #991B1B 100%)',
                 accent: '#EF3340',
                 quickAmounts: [2, 5, 10, 20, 50],
@@ -651,6 +743,9 @@
                 unitBase: 100,
                 defaultAmount: 300,
                 taxRefundPct: 5,
+                taxRefundMin: 2000,
+                taxRefundRule: 'Taiwan Tax-Free (5% VAT, ~3.8% net): Min NT$2,000 same day at TRS-labeled stores.',
+                airportDutyFree: 'Airports (TPE/TSA/KHH): Ever Rich Duty-Free is 5% tax-free (NT$0 min); city TRS VAT refund starts at NT$2,000.',
                 gradient: 'linear-gradient(135deg, #000095 0%, #FE0000 100%)',
                 accent: '#000095',
                 quickAmounts: [50, 100, 300, 500, 1000],
@@ -686,38 +781,60 @@
                 notes: null,
                 phPresets: []
             },
-            snack: {
-                label: 'snack',
-                thresholds: [1.5, 3.5, 7, 14],
+            souvenirs: {
+                label: 'souvenirs',
+                thresholds: [3, 10, 28, 65],
                 notes: {
-                    steal: 'Total steal — classic street food bargain!',
-                    cheap: 'Very cheap — great price for a quick bite.',
-                    fair: 'Fair price — normal night market or bakery snack.',
-                    expensive: 'Pricey for a snack — trendy café or tourist spot?',
-                    scam: 'Scam alert — way too much for a simple snack!'
+                    steal: 'Total steal — awesome souvenir or pasalubong bargain!',
+                    cheap: 'Very cheap — great price for gifts or local treats.',
+                    fair: 'Fair price — standard tourist shop or duty-free gift rate.',
+                    expensive: 'Expensive souvenir — boutique gift or airport premium?',
+                    scam: 'Scam alert — tourist trap markup! Compare at duty-free or local shops.'
                 },
                 phPresets: [
-                    { name: 'Jollibee Yum Burger', php: 45 },
-                    { name: 'Potato Corner Mega', php: 135 },
-                    { name: 'Gong Cha Milk Tea', php: 130 },
-                    { name: '7-Eleven Onigiri', php: 55 }
+                    {
+                        name: 'Keychain / Magnet Set',
+                        php: 250,
+                        taxInfo: 'Street stalls skip Tax-Free; Airport Duty-Free terminals (ICN, NRT/HND, SIN Changi, TPE, SGN) sell tax-free with no minimum spend.'
+                    },
+                    {
+                        name: 'Local Snack / Pasalubong Box',
+                        php: 650,
+                        taxInfo: 'Airport Duty-Free (NRT/HND/KIX, ICN, SIN Changi, TPE) is 0% VAT/consumption tax with no min spend. City Tax-Free needs sealed bags + min spend.'
+                    },
+                    {
+                        name: 'Specialty Tea / Matcha Tin',
+                        php: 850,
+                        taxInfo: 'City tax-free shops (Don Quijote, Lotte Mart, Ever Rich) apply 5–10% refund once min spend is met; airport Duty-Free deducts tax upfront.'
+                    },
+                    {
+                        name: 'Duty-Free Chocolates Box',
+                        php: 950,
+                        taxInfo: 'Airport Duty-Free & iShopChangi/Lotte/Ever Rich rate: 0% local VAT/GST (5–10% off street price) with zero minimum spend.'
+                    },
+                    {
+                        name: 'Duty-Free Fragrance / Gift Set',
+                        php: 4800,
+                        taxInfo: 'Clears city Tax-Free minimum in all 5 countries; buying at airport Duty-Free skips local VAT/GST upfront with no airport refund queue.'
+                    }
                 ]
             },
             coffee: {
-                label: 'drink',
+                label: 'coffee & beverage',
                 thresholds: [1.8, 3.8, 6.5, 11],
                 notes: {
                     steal: 'Total steal — cheaper than convenience store coffee!',
-                    cheap: 'Very cheap — solid deal for a café drink or boba.',
-                    fair: 'Fair price — standard specialty café or milk tea rate.',
-                    expensive: 'Expensive drink — hotel lobby or aesthetic rooftop pricing.',
+                    cheap: 'Very cheap — solid deal for a café drink, tea, or boba.',
+                    fair: 'Fair price — standard specialty café, matcha, or beverage rate.',
+                    expensive: 'Expensive beverage — hotel lobby or aesthetic rooftop pricing.',
                     scam: 'Scam alert — nobody should pay this much for one drink!'
                 },
                 phPresets: [
-                    { name: 'Starbucks Latte (Grande)', php: 195 },
+                    { name: 'Pickup Coffee Kape', php: 89 },
                     { name: 'Zus Spanish Latte', php: 120 },
-                    { name: 'Coco Panda Milk Tea', php: 135 },
-                    { name: 'Pickup Coffee Kape', php: 89 }
+                    { name: 'Starbucks Latte (Grande)', php: 195 },
+                    { name: '% Arabica Kyoto Latte', php: 220 },
+                    { name: 'HeyTea Cheese Fruit Tea', php: 230 }
                 ]
             },
             dinein: {
@@ -738,7 +855,7 @@
                 ]
             },
             transit: {
-                label: 'ride',
+                label: 'transportation',
                 thresholds: [1.5, 4, 15, 35],
                 notes: {
                     steal: 'Total steal — super cheap metro, bus, or bike hop!',
@@ -755,7 +872,7 @@
                 ]
             },
             apparel: {
-                label: 'clothing',
+                label: 'clothing & apparel',
                 thresholds: [6, 15, 40, 95],
                 notes: {
                     steal: 'Total steal — night market or thrift jackpot!',
@@ -790,38 +907,86 @@
             },
             bags: {
                 label: 'bag',
-                thresholds: [8, 25, 75, 200],
+                thresholds: [10, 30, 110, 350],
                 notes: {
-                    steal: 'Total steal — unbelievable deal on a bag!',
+                    steal: 'Total steal — unbelievable deal on a bag or pack!',
                     cheap: 'Very cheap — solid bargain for an everyday bag.',
-                    fair: 'Fair price — standard high-street or mid-range bag.',
-                    expensive: 'Expensive — premium leather or designer-label pricing.',
+                    fair: 'Fair price — standard high-street, camera, or travel pack rate.',
+                    expensive: 'Expensive — premium camera pack, leather, or designer pricing.',
                     scam: 'Scam alert — double-check authenticity & zeros!'
                 },
                 phPresets: [
                     { name: 'Uniqlo Round Mini Bag', php: 790 },
-                    { name: 'H&M Shoulder Bag', php: 2490 },
                     { name: 'Beyond The Vines Dumpling', php: 2390 },
                     { name: 'Charles & Keith Shoulder Bag', php: 3799 },
-                    { name: 'Longchamp Le Pliage M Tote', php: 9800 }
+                    { name: 'Longchamp Le Pliage M Tote', php: 9800 },
+                    { name: 'Wandrd PRVKE 21L (Camera)', php: 12990 },
+                    { name: 'Peak Design Everyday 20L', php: 19990 },
+                    { name: 'Osprey Farpoint 40L (Travel)', php: 12490 },
+                    { name: 'Bellroy Transit Workpack 28L', php: 17090 }
+                ]
+            },
+            health: {
+                label: 'health & lifestyle',
+                thresholds: [5, 14, 32, 70],
+                notes: {
+                    steal: 'Total steal — stock up on J-beauty & K-beauty staples!',
+                    cheap: 'Very cheap — awesome Olive Young or drugstore bargain.',
+                    fair: 'Fair price — standard Japanese/Korean skincare or body care rate.',
+                    expensive: 'Expensive — premium serum, suncare, or gift set buy.',
+                    scam: 'Scam alert — way overpriced compared to standard retail!'
+                },
+                phPresets: [
+                    { name: 'Round Lab Birch Sun 50ml', php: 650 },
+                    { name: 'Torriden DIVE-IN Serum', php: 595 },
+                    { name: 'Biodance Collagen Mask (4s)', php: 1299 },
+                    { name: 'Medicube Collagen Jelly', php: 1540 },
+                    { name: 'Illiyoon Ato Body Lotion', php: 750 },
+                    { name: 'Hada Labo Lotion 170ml', php: 705 },
+                    { name: 'Skin Aqua UV Gel 110g', php: 549 },
+                    { name: 'Anessa UV Milk 60ml', php: 1690 }
+                ]
+            },
+            electronics: {
+                label: 'electronics',
+                thresholds: [150, 450, 1100, 2200],
+                notes: {
+                    steal: 'Total steal — great bargain on flagship tech!',
+                    cheap: 'Very cheap — solid deal for tablets, phones, or gear.',
+                    fair: 'Fair price — standard retail price for laptops, cameras, or Apple gear.',
+                    expensive: 'Expensive — flagship Pro laptop, camera kit, or Pro Max pricing.',
+                    scam: 'Scam alert — double-check exact specs, storage, warranty & zeros!'
+                },
+                phPresets: [
+                    { name: 'iPhone 17 (256GB)', php: 68490 },
+                    { name: 'iPhone 17 Pro (256GB)', php: 79990 },
+                    { name: 'iPhone 17 Pro Max (256GB)', php: 86990 },
+                    { name: 'iPad (A16 128GB)', php: 32990 },
+                    { name: 'iPad Air M3 (11")', php: 39990 },
+                    { name: 'MacBook Air M4 (13")', php: 64990 },
+                    { name: 'MacBook Pro M5 (14")', php: 129990 },
+                    { name: 'ASUS Vivobook Pro 15 OLED', php: 94995 },
+                    { name: 'ASUS ProArt P16 (Creator)', php: 224995 },
+                    { name: 'Sony ZV-E10 II (Kit)', php: 59999 },
+                    { name: 'Fujifilm X-S20 (Kit)', php: 85990 },
+                    { name: 'Sony A7 IV (Body)', php: 139999 }
                 ]
             }
         };
 
-        // Fallback rates (Base: 1 USD), used only until the first live sync. Approximate market levels, late Nov / early Dec 2026.
-        // VND, AUD, GBP and CAD were not re-checked.
+        // Fallback rates (Base: 1 USD), used only until the first live sync.
         const FALLBACK_RATES_USD = {
             USD: 1,
-            PHP: 63.6,
-            KRW: 1326.0,
-            JPY: 159.7,
+            PHP: 58.6,
+            KRW: 1410.0,
+            JPY: 154.0,
             VND: 25400.0,
-            SGD: 1.29,
-            TWD: 32.9,
-            EUR: 0.91,
-            AUD: 1.52,
+            SGD: 1.34,
+            TWD: 32.5,
+            EUR: 0.94,
+            AUD: 1.54,
             GBP: 0.79,
-            CAD: 1.39
+            CAD: 1.40
         };
 
         const STORAGE_KEY_RATES = 'asia_travel_fx_rates_v1';
@@ -847,6 +1012,7 @@
             preSwap: null,
             swapSetValue: null,
             lastConvertedSnapshot: null,
+            splitAll: false,
             ledgerEntries: []
         };
 
@@ -875,10 +1041,14 @@
             swapLabel: document.getElementById('swap-label'),
             swapFrom: document.getElementById('swap-from'),
             swapTo: document.getElementById('swap-to'),
+            taxFreeWrap: document.getElementById('tax-free-wrap'),
             taxFreeToggle: document.getElementById('tax-free-toggle'),
             taxFreeDot: document.getElementById('tax-free-dot'),
             taxFreeLabel: document.getElementById('tax-free-label'),
+            taxFreeInfoBtn: document.getElementById('tax-free-info-btn'),
             cardFxSelect: document.getElementById('card-fx-select'),
+            reverseTargetBadge: document.getElementById('reverse-target-badge'),
+            resultDirectionPrefix: document.getElementById('result-direction-prefix'),
             homeCurrencyLabel: document.getElementById('home-currency-label'),
             unitRateDisplay: document.getElementById('unit-rate-display'),
             adjustmentSummary: document.getElementById('adjustment-summary'),
@@ -888,23 +1058,28 @@
             logBtnLabel: document.getElementById('log-btn-label'),
             copyResultBtn: document.getElementById('copy-result-btn'),
             copyBtnLabel: document.getElementById('copy-btn-label'),
+            splitToggleBtn: document.getElementById('split-toggle-btn'),
+            splitBtnLabel: document.getElementById('split-btn-label'),
             verdictContainer: document.getElementById('verdict-container'),
             verdictBadge: document.getElementById('verdict-badge'),
             verdictNote: document.getElementById('verdict-note'),
             phComparePanel: document.getElementById('ph-compare-panel'),
             phDiffBadge: document.getElementById('ph-diff-badge'),
             phPresets: document.getElementById('ph-presets'),
+            souvenirDutyFreeInfo: document.getElementById('souvenir-dutyfree-info'),
             phItemInput: document.getElementById('ph-item-input'),
             phCustomPrice: document.getElementById('ph-custom-price'),
             phWebSearchBtn: document.getElementById('ph-web-search-btn'),
             phCompareNote: document.getElementById('ph-compare-note'),
             lastUpdatedText: document.getElementById('last-updated-text'),
+            rateDeltaBadge: document.getElementById('rate-delta-badge'),
             syncSubtext: document.getElementById('sync-subtext'),
             updateRatesBtn: document.getElementById('update-rates-btn'),
             refreshIcon: document.getElementById('refresh-icon'),
             updateBtnLabel: document.getElementById('update-btn-label'),
             toastBanner: document.getElementById('toast-banner'),
             toastMessage: document.getElementById('toast-message'),
+            toastActions: document.getElementById('toast-actions'),
             toggleLedgerBtn: document.getElementById('toggle-ledger-btn'),
             ledgerSummaryTitle: document.getElementById('ledger-summary-title'),
             ledgerChevron: document.getElementById('ledger-chevron'),
@@ -913,6 +1088,10 @@
             ledgerEntriesList: document.getElementById('ledger-entries-list'),
             copyLedgerBtn: document.getElementById('copy-ledger-btn'),
             clearLedgerBtn: document.getElementById('clear-ledger-btn'),
+            exportLedgerJsonBtn: document.getElementById('export-ledger-json-btn'),
+            exportLedgerCsvBtn: document.getElementById('export-ledger-csv-btn'),
+            importLedgerJsonBtn: document.getElementById('import-ledger-json-btn'),
+            importLedgerFile: document.getElementById('import-ledger-file'),
             toggleCheatsheetBtn: document.getElementById('toggle-cheatsheet-btn'),
             cheatsheetTitle: document.getElementById('cheatsheet-title'),
             cheatsheetChevron: document.getElementById('cheatsheet-chevron'),
@@ -925,11 +1104,12 @@
             loadSavedPreferences();
             loadLedgerEntries();
             bindEvents();
+            updateSplitUI();
             updateTravelerUI();
             updateCurrentDateDisplay();
             scheduleDailyDateUpdate();
             updateOnlineStatus();
-            applyCountryTheme(state.selectedCountry, false);
+            applyCountryTheme(state.selectedCountry, true);
             renderPhPresets();
             renderRateStatus();
             calculateAndRender();
@@ -957,17 +1137,23 @@
                 applyCountryTheme(state.selectedCountry, true);
                 savePreferences();
                 calculateAndRender();
+                if (state.taxFreeEnabled && taxFreeApplies()) {
+                    const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                    showToast(`Tax Refund (${country.name}) — ${getTaxFreeInfoText(country)}`, 'info', 6000);
+                }
             });
 
             els.homeCurrencySelect.addEventListener('change', (e) => {
                 state.homeCurrency = HOME_CURRENCIES[e.target.value] ? e.target.value : 'PHP';
                 savePreferences();
                 renderQuickPills();
+                renderPhPresets();
                 calculateAndRender();
                 renderLedgerUI();
             });
 
             els.categorySelect.addEventListener('change', (e) => {
+                const prevEligible = taxFreeApplies();
                 state.selectedCategory = CATEGORIES[e.target.value] ? e.target.value : 'general';
                 updateTaxFreeButtonUI();
                 state.selectedPhItem = null;
@@ -975,6 +1161,10 @@
                 renderPhPresets();
                 savePreferences();
                 calculateAndRender();
+                if (!prevEligible && taxFreeApplies() && state.taxFreeEnabled) {
+                    const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                    showToast(`Tax Refund ON — ${getTaxFreeInfoText(country)}`, 'info', 5500);
+                }
             });
 
             els.clearBtn.addEventListener('click', () => {
@@ -992,7 +1182,25 @@
                 updateTaxFreeButtonUI();
                 savePreferences();
                 calculateAndRender();
+                const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                const statusLabel = state.taxFreeEnabled ? 'Tax Refund ON' : 'Tax Refund OFF';
+                showToast(`${statusLabel} — ${getTaxFreeInfoText(country)}`, state.taxFreeEnabled ? 'success' : 'info', 6000);
             });
+
+            if (els.taxFreeInfoBtn) {
+                els.taxFreeInfoBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+                    showToast(getTaxFreeInfoText(country), 'info', 6500);
+                });
+            }
+
+            if (els.weatherIcon) {
+                els.weatherIcon.addEventListener('click', () => {
+                    showWeatherDetailsToast();
+                    if (navigator.onLine) fetchWeather();
+                });
+            }
 
             els.cardFxSelect.addEventListener('change', () => {
                 applyCardFeeSelection();
@@ -1015,6 +1223,14 @@
                 logCurrentSpend();
             });
 
+            if (els.splitToggleBtn) {
+                els.splitToggleBtn.addEventListener('click', () => {
+                    state.splitAll = !state.splitAll;
+                    updateSplitUI();
+                    updateTravelerUI();
+                });
+            }
+
             els.toggleLedgerBtn.addEventListener('click', () => {
                 const isHidden = els.ledgerPanel.classList.contains('hidden');
                 els.ledgerPanel.classList.toggle('hidden', !isHidden);
@@ -1036,10 +1252,30 @@
                 showToast('Spend tally reset.', 'info');
             });
 
+            if (els.exportLedgerJsonBtn) {
+                els.exportLedgerJsonBtn.addEventListener('click', exportLedgerJson);
+            }
+
+            if (els.exportLedgerCsvBtn) {
+                els.exportLedgerCsvBtn.addEventListener('click', exportLedgerCsv);
+            }
+
+            if (els.importLedgerJsonBtn && els.importLedgerFile) {
+                els.importLedgerJsonBtn.addEventListener('click', () => {
+                    els.importLedgerFile.value = '';
+                    els.importLedgerFile.click();
+                });
+                els.importLedgerFile.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (file) importLedgerJsonFile(file);
+                });
+            }
+
             els.phItemInput.addEventListener('input', () => {
                 if (state.selectedPhItem && els.phItemInput.value.trim() !== state.selectedPhItem.name) {
                     state.selectedPhItem = null;
                     highlightActivePreset(null);
+                    renderSouvenirDutyFreeInfo();
                 }
                 calculateAndRender();
             });
@@ -1048,6 +1284,7 @@
                 if (els.phCustomPrice.value.trim() !== '') {
                     state.selectedPhItem = null;
                     highlightActivePreset(null);
+                    renderSouvenirDutyFreeInfo();
                 }
                 calculateAndRender();
             });
@@ -1055,7 +1292,15 @@
             els.phWebSearchBtn.addEventListener('click', () => {
                 const queryText = getPhSearchQuery();
                 const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(queryText)}`;
-                window.open(searchUrl, '_blank', 'noopener,noreferrer');
+                let opened = null;
+                try {
+                    opened = window.open(searchUrl, '_blank', 'noopener,noreferrer');
+                } catch (err) {
+                    opened = null;
+                }
+                if (!opened || opened.closed) {
+                    showPhSearchFallbackToast(searchUrl, queryText);
+                }
             });
 
             els.updateRatesBtn.addEventListener('click', () => {
@@ -1105,6 +1350,14 @@
             }
         }
 
+        function updateSplitUI() {
+            if (!els.splitToggleBtn) return;
+            els.splitToggleBtn.setAttribute('aria-pressed', String(state.splitAll));
+            if (els.splitBtnLabel) {
+                els.splitBtnLabel.textContent = state.splitAll ? '÷3 On' : '÷3 Split';
+            }
+        }
+
         // Update active traveler pill styling
         function updateTravelerUI() {
             els.travelerPills.forEach((pill) => {
@@ -1114,7 +1367,7 @@
                     : 'traveler-pill px-2 py-0.5 rounded-full text-[11px] font-semibold text-white/85 hover:text-white transition cursor-pointer';
             });
             if (els.logBtnLabel) {
-                els.logBtnLabel.textContent = `Log · ${state.selectedTraveler}`;
+                els.logBtnLabel.textContent = state.splitAll ? 'Log ÷3 · All' : `Log · ${state.selectedTraveler}`;
             }
         }
 
@@ -1128,26 +1381,68 @@
             cloudmoon: "<path transform=\"translate(0.5 0) scale(0.62)\" stroke-width=\"3.8\" d=\"M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z\"></path><path d=\"M18.5 20H10a4 4 0 01-.4-7.98A5.5 5.5 0 0120.1 13.3 3.4 3.4 0 0118.5 20z\"></path>",
             cloud: "<path d=\"M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z\"></path>",
             fog: "<path d=\"M3 8h18M3 12h18M6 16h12M9 20h6\"></path>",
-            rain: "<path d=\"M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25\"></path><path d=\"M8 13v8M12 15v8M16 13v8\"></path>",
-            snow: "<path d=\"M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25\"></path><path d=\"M8 16h.01M8 20h.01M12 18h.01M12 22h.01M16 16h.01M16 20h.01\"></path>",
+            drizzle: "<path d=\"M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25\"></path><path d=\"M8 14v2M12 16v2M16 14v2\"></path>",
+            rain: "<path d=\"M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25\"></path><path d=\"M8 13v7M12 15v7M16 13v7\"></path>",
+            sleet: "<path d=\"M20 15.58A5 5 0 0018 6h-1.26A8 8 0 104 14.25\"></path><path d=\"M8 15v5M14 15v5M11.5 16.5l5 3M16.5 16.5l-5 3\"></path>",
+            snow: "<path d=\"M12 2v20M4.93 6.93l14.14 10.14M19.07 6.93L4.93 17.07M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5\"></path>",
             storm: "<path d=\"M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9\"></path><path d=\"M13 11l-4 6h6l-4 6\"></path>"
         };
         const WEATHER_LABELS = {
             sun: 'Clear', moon: 'Clear night', cloudsun: 'Partly cloudy', cloudmoon: 'Partly cloudy', cloud: 'Cloudy',
-            fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', off: 'Weather unavailable (needs internet)'
+            fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', sleet: 'Wintry mix / Freezing rain', snow: 'Snow', storm: 'Thunderstorm',
+            off: 'Weather unavailable (needs internet)'
         };
 
         function weatherKind(code, isDay) {
             if (code === 0 || code === 1) return isDay ? 'sun' : 'moon';
             if (code === 2) return isDay ? 'cloudsun' : 'cloudmoon';
+            if (code === 3) return 'cloud';
             if (code === 45 || code === 48) return 'fog';
-            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+            if (code === 51 || code === 53 || code === 55) return 'drizzle';
+            if (code === 56 || code === 57 || code === 66 || code === 67) return 'sleet';
+            if ((code >= 61 && code <= 65) || (code >= 80 && code <= 82)) return 'rain';
             if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
             if (code >= 95) return 'storm';
             return 'cloud';
         }
 
-        // Shows the last known weather for the selected country (up to 6 hours old), or hides the icon
+        function weatherLabelForCode(code, isDay, kind) {
+            const exact = {
+                0: isDay ? 'Clear sky' : 'Clear night',
+                1: isDay ? 'Mainly clear' : 'Mainly clear night',
+                2: 'Partly cloudy',
+                3: 'Overcast',
+                45: 'Fog',
+                48: 'Freezing fog',
+                51: 'Light drizzle',
+                53: 'Drizzle',
+                55: 'Dense drizzle',
+                56: 'Freezing drizzle',
+                57: 'Heavy freezing drizzle',
+                61: 'Light rain',
+                63: 'Rain',
+                65: 'Heavy rain',
+                66: 'Freezing rain',
+                67: 'Heavy freezing rain',
+                71: 'Light snow',
+                73: 'Snow',
+                75: 'Heavy snow',
+                77: 'Snow grains',
+                80: 'Light rain showers',
+                81: 'Rain showers',
+                82: 'Heavy rain showers',
+                85: 'Light snow showers',
+                86: 'Heavy snow showers',
+                95: 'Thunderstorm',
+                96: 'Thunderstorm with hail',
+                99: 'Severe thunderstorm with hail'
+            };
+            return exact[code] || WEATHER_LABELS[kind] || 'Cloudy';
+        }
+
+        let lastRenderedWeatherText = WEATHER_LABELS.off;
+
+        // Shows the last known weather for the selected country (up to 6 hours old), with temperature beside the icon
         function renderWeather() {
             const el = els.weatherIcon;
             if (!el) return;
@@ -1159,13 +1454,22 @@
             const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
             const fresh = entry && Date.now() - entry.ts <= 6 * 3600 * 1000;
             const kind = fresh ? weatherKind(entry.code, entry.isDay) : 'off';
-            const temp = fresh && Number.isFinite(entry.temp) ? ` · ${Math.round(entry.temp)}°C` : '';
-            const text = fresh ? `${WEATHER_LABELS[kind]}${temp} (${country.city})` : WEATHER_LABELS.off;
-            el.classList.toggle('opacity-50', !fresh);
-            el.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${WEATHER_ICONS[kind]}</svg>`;
-            el.title = text;
+            const condLabel = fresh ? weatherLabelForCode(entry.code, entry.isDay, kind) : WEATHER_LABELS.off;
+            const hasTemp = fresh && Number.isFinite(entry.temp);
+            const tempStr = hasTemp ? `${Math.round(entry.temp)}°C` : '';
+            const text = fresh
+                ? `${condLabel}${tempStr ? ` · ${tempStr}` : ''} in ${country.city}`
+                : `${WEATHER_LABELS.off} (${country.city})`;
+            lastRenderedWeatherText = text;
+            el.classList.toggle('opacity-55', !fresh);
+            el.innerHTML = `<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${WEATHER_ICONS[kind]}</svg>${tempStr ? `<span>${tempStr}</span>` : ''}`;
+            el.title = `${text} (tap for details)`;
             el.setAttribute('aria-label', text);
             el.classList.remove('hidden');
+        }
+
+        function showWeatherDetailsToast() {
+            showToast(lastRenderedWeatherText, 'info', 4000);
         }
 
         let weatherFetching = false;
@@ -1242,9 +1546,7 @@
             els.localCurrencyLabel.textContent = `${country.name} (${country.currency})`;
             els.localSymbol.textContent = country.symbol;
             els.taxFreeLabel.textContent = `Tax Refund (-${country.taxRefundPct}%)`;
-            els.taxFreeToggle.title = country.currency === 'JPY'
-                ? 'Japan (since Nov 1, 2026): pay the full price, refund at departure. Minimum ¥5,000 before tax per store per day.'
-                : 'Estimated refund after fees. Rules vary, so verify at the store.';
+            syncTaxFreeTooltips(country);
 
             if (setDefaultAmount) {
                 els.amountInput.value = String(state.reverseMode ? homeBudgetFor(country.defaultAmount, country) : country.defaultAmount);
@@ -1252,6 +1554,7 @@
 
             renderQuickPills(country);
             renderCheatSheet(country);
+            renderPhPresets();
             updateCurrentDateDisplay();
             renderWeather();
             fetchWeather();
@@ -1300,51 +1603,113 @@
             });
         }
 
-        // Update Tax-Free Toggle Visual State
+        function getTaxFreeInfoText(country) {
+            country = country || COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            return state.selectedCategory === 'souvenirs' && country.airportDutyFree
+                ? `${country.taxRefundRule} ${country.airportDutyFree}`
+                : country.taxRefundRule;
+        }
+
+        function syncTaxFreeTooltips(country) {
+            const infoText = getTaxFreeInfoText(country);
+            els.taxFreeToggle.title = infoText;
+            if (els.taxFreeInfoBtn) {
+                els.taxFreeInfoBtn.title = infoText;
+            }
+        }
+
+        // Update Tax-Free Toggle Visual State (matches currency quick-add pill dimensions)
         function updateTaxFreeButtonUI() {
             const active = Boolean(state.taxFreeEnabled);
             els.taxFreeToggle.setAttribute('aria-pressed', String(active));
             if (active) {
-                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer';
+                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer';
                 els.taxFreeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
             } else {
-                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+                els.taxFreeToggle.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer';
                 els.taxFreeDot.className = 'w-2 h-2 rounded-full bg-slate-300';
             }
+            syncTaxFreeTooltips();
             syncTaxFreeVisibility();
         }
 
-        // Tax refunds only apply to goods (clothes, bags, shoes), not food, drinks or transit
+        // Tax refunds apply to goods (souvenirs, clothing, bags, shoes, health & lifestyle, electronics), not dine-in, drinks or transit
         function taxFreeApplies() {
-            return ['apparel', 'shoes', 'bags'].includes(state.selectedCategory);
+            return ['souvenirs', 'apparel', 'shoes', 'bags', 'health', 'electronics'].includes(state.selectedCategory);
         }
 
         function syncTaxFreeVisibility() {
-            els.taxFreeToggle.classList.toggle('hidden', !taxFreeApplies());
+            const show = taxFreeApplies();
+            if (els.taxFreeWrap) {
+                els.taxFreeWrap.classList.toggle('hidden', !show);
+            } else {
+                els.taxFreeToggle.classList.toggle('hidden', !show);
+            }
         }
 
-        // Render Category-Specific PH Brand & Item Presets
+        function renderSouvenirDutyFreeInfo() {
+            const el = els.souvenirDutyFreeInfo;
+            if (!el) return;
+            if (state.selectedCategory !== 'souvenirs') {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const presetTax = state.selectedPhItem && state.selectedPhItem.taxInfo ? state.selectedPhItem.taxInfo : '';
+            el.innerHTML = presetTax
+                ? `<span class="font-bold text-slate-700">✈️ Duty-Free &amp; Airport Tax (${escapeHtml(state.selectedPhItem.name)}):</span> ${escapeHtml(presetTax)} <span class="block mt-1 text-slate-500">${escapeHtml(country.airportDutyFree || '')}</span>`
+                : `<span class="font-bold text-slate-700">✈️ Duty-Free &amp; Airport Tax:</span> ${escapeHtml(country.airportDutyFree || country.taxRefundRule)}`;
+            el.classList.remove('hidden');
+        }
+
+        function formatPresetLocal(val, symbol) {
+            if (!Number.isFinite(val) || val <= 0) return '';
+            if (val >= 1000000) {
+                const m = val / 1000000;
+                return `${symbol}${Number(m.toFixed(m >= 10 ? 1 : 2))}M`;
+            }
+            const dec = val >= 100 ? 0 : (val >= 10 ? 1 : 2);
+            return `${symbol}${formatNumber(val, dec)}`;
+        }
+
+        // Render Category-Specific PH Brand & Item Presets (with live local-currency equivalent from active FX rates)
         function renderPhPresets() {
             const cat = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
+            const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
+            const phpPerUsd = state.ratesUSD.PHP || FALLBACK_RATES_USD.PHP || 1;
+            const localPerUsd = state.ratesUSD[country.currency] || FALLBACK_RATES_USD[country.currency] || 1;
             els.phPresets.innerHTML = '';
+            renderSouvenirDutyFreeInfo();
 
             if (!cat.phPresets || cat.phPresets.length === 0) return;
 
+            const activeName = state.selectedPhItem ? state.selectedPhItem.name : null;
+
             cat.phPresets.forEach((preset) => {
+                const localEquiv = preset.php * (localPerUsd / phpPerUsd);
+                const liveLocalStr = formatPresetLocal(localEquiv, country.symbol);
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.dataset.presetName = preset.name;
-                chip.className = 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
-                chip.textContent = `${preset.name} (₱${formatNumber(preset.php, 0)})`;
+                chip.className = 'ph-preset-chip whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
+                chip.textContent = liveLocalStr
+                    ? `${preset.name} (₱${formatNumber(preset.php, 0)} · ≈${liveLocalStr})`
+                    : `${preset.name} (₱${formatNumber(preset.php, 0)})`;
                 chip.addEventListener('click', () => {
-                    state.selectedPhItem = { name: preset.name, phpPrice: preset.php };
+                    state.selectedPhItem = { name: preset.name, phpPrice: preset.php, taxInfo: preset.taxInfo || '' };
                     els.phItemInput.value = preset.name;
                     els.phCustomPrice.value = String(preset.php);
                     highlightActivePreset(preset.name);
+                    renderSouvenirDutyFreeInfo();
                     calculateAndRender();
                 });
                 els.phPresets.appendChild(chip);
             });
+
+            if (activeName) {
+                highlightActivePreset(activeName);
+            }
         }
 
         function highlightActivePreset(activeName) {
@@ -1352,8 +1717,8 @@
             chips.forEach((chip) => {
                 const isSelected = activeName && chip.dataset.presetName === activeName;
                 chip.className = isSelected
-                    ? 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white border border-slate-800 transition cursor-pointer'
-                    : 'ph-preset-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
+                    ? 'ph-preset-chip whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white border border-slate-800 transition cursor-pointer'
+                    : 'ph-preset-chip whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer';
             });
         }
 
@@ -1376,32 +1741,37 @@
             state.cardLabel = opt ? (opt.dataset.label || '0% Cash') : '0% Cash';
         }
 
-        // Line the highlighted card/refund pills up with the left edge of the "In ... (PHP)" box above them
+        // Line the highlighted card/refund pills up with the left edge of the result header label above them
         function alignAdjustmentSummary() {
             const row = els.adjustmentSummary;
             if (!row || row.classList.contains('hidden')) return;
             row.style.marginLeft = '0px';
-            const off = Math.round(els.homeCurrencySelect.getBoundingClientRect().left - row.getBoundingClientRect().left);
+            const anchor = (!state.reverseMode ? els.homeCurrencySelect : (els.reverseTargetBadge || els.homeCurrencySelect));
+            if (!anchor) return;
+            const off = Math.round(anchor.getBoundingClientRect().left - row.getBoundingClientRect().left);
             row.style.marginLeft = Math.max(0, off) + 'px';
         }
         window.addEventListener('resize', alignAdjustmentSummary);
 
         // Current exchange math shared by the converter, quick buttons and cheat sheet
-        function currentRates(country) {
+        function currentRates(country, localAmountForThreshold = null) {
             const localPerUsd = state.ratesUSD[country.currency] || FALLBACK_RATES_USD[country.currency] || 1;
             const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
+            const minSpend = country.taxRefundMin || 0;
+            const eligible = Boolean(state.taxFreeEnabled && taxFreeApplies());
+            const qualified = eligible && (localAmountForThreshold === null || localAmountForThreshold >= minSpend);
             return {
                 localPerUsd,
                 homePerUsd,
                 localToHomeRate: homePerUsd / localPerUsd,
                 fxMultiplier: 1 + ((state.cardFxPct || 0) / 100),
-                refundFactor: (state.taxFreeEnabled && taxFreeApplies()) ? (1 - country.taxRefundPct / 100) : 1
+                refundFactor: qualified ? (1 - country.taxRefundPct / 100) : 1
             };
         }
 
         // What a local sticker price costs in your own currency (used to fill the input in swap mode)
         function homeBudgetFor(localPrice, country) {
-            const r = currentRates(country);
+            const r = currentRates(country, localPrice);
             const v = localPrice * r.refundFactor * r.localToHomeRate * r.fxMultiplier;
             return v >= 100 ? Math.round(v) : Number(v.toFixed(2));
         }
@@ -1415,15 +1785,37 @@
                 const typedAmount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0;
                 const reverse = state.reverseMode;
 
-                const { localPerUsd, localToHomeRate, fxMultiplier, refundFactor } = currentRates(country);
+                const { localPerUsd, homePerUsd, localToHomeRate, fxMultiplier } = currentRates(country);
+                const taxEligible = Boolean(state.taxFreeEnabled && taxFreeApplies());
+                const minSpend = country.taxRefundMin || 0;
 
-                // Normal: the typed number is the local sticker price.
-                // Swapped: the typed number is your budget in your own currency, and we solve for the most you can pay locally.
-                const foreignAmount = reverse ? typedAmount / (localToHomeRate * fxMultiplier * refundFactor) : typedAmount;
-                const netForeignAmount = foreignAmount * refundFactor;
-                const convertedValue = netForeignAmount * localToHomeRate * fxMultiplier;
+                const conv = window.TravelLedgerMath.computeConversion({
+                    typedAmount,
+                    reverseMode: reverse,
+                    localPerUsd,
+                    homePerUsd,
+                    cardFxPct: state.cardFxPct || 0,
+                    taxEligible,
+                    taxRefundPct: country.taxRefundPct,
+                    taxRefundMin: minSpend
+                });
+
+                const {
+                    foreignAmount,
+                    netForeignAmount,
+                    convertedValue,
+                    taxQualified,
+                    usdValue,
+                    taxShortfall,
+                    taxProgressPct
+                } = conv;
 
                 els.homeCurrencySelect.value = state.homeCurrency;
+                if (els.reverseTargetBadge && els.resultDirectionPrefix) {
+                    els.reverseTargetBadge.textContent = `Max in ${country.name} (${country.currency})`;
+                    els.reverseTargetBadge.classList.toggle('hidden', !reverse);
+                    els.resultDirectionPrefix.textContent = reverse ? '· from' : 'In';
+                }
                 els.localCurrencyLabel.textContent = reverse
                     ? `${homeMeta.name} (${state.homeCurrency})`
                     : `${country.name} (${country.currency})`;
@@ -1451,13 +1843,21 @@
                 }
 
                 const outDecimals = convertedValue >= 1000 ? 0 : 2;
-                els.convertedAmount.textContent = reverse
-                    ? formatNumber(foreignAmount, foreignAmount >= 100 ? 0 : 2)
-                    : formatNumber(convertedValue, outDecimals);
+                const displayRaw = reverse ? foreignAmount : convertedValue;
+                const displayDecimals = reverse ? (foreignAmount >= 100 ? 0 : 2) : outDecimals;
+                els.convertedAmount.dataset.rawValue = String(displayRaw);
+                els.convertedAmount.dataset.decimals = String(displayDecimals);
+                els.convertedAmount.textContent = formatNumber(displayRaw, displayDecimals);
 
                 const pills = [];
-                if (state.taxFreeEnabled && taxFreeApplies() && foreignAmount > 0) {
-                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-emerald-100 text-emerald-800">Tax-Free Net: ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
+                if (taxEligible && foreignAmount > 0) {
+                    const minSpendLabel = `${country.symbol}${formatNumber(minSpend, minSpend >= 100 || minSpend % 1 === 0 ? 0 : 2)}`;
+                    if (taxQualified) {
+                        pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-emerald-100 text-emerald-800">Tax-Free Minimum Spend: ${minSpendLabel} met · Net ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
+                    } else {
+                        const pctWidth = Math.max(4, Math.round(taxProgressPct));
+                        pills.push(`<span class="relative overflow-hidden max-w-full truncate px-2 py-0.5 pb-1 rounded-md border border-transparent bg-amber-100 text-amber-800">Tax-Free Minimum Spend: ${minSpendLabel} · Add ${country.symbol}${formatNumber(taxShortfall, taxShortfall >= 100 ? 0 : 2)} more<span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[2px] bg-amber-300/60"><span class="block h-full bg-amber-600 transition-all duration-300" style="width:${pctWidth}%"></span></span></span>`);
+                    }
                 }
                 if (state.cardFxPct > 0) {
                     pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-amber-100 text-amber-800">${state.cardLabel}</span>`);
@@ -1484,7 +1884,9 @@
                     convertedValue,
                     homeCurrency: state.homeCurrency,
                     homeSymbol: homeMeta.symbol,
-                    usdValue: (netForeignAmount / localPerUsd) * fxMultiplier
+                    cardFxPct: state.cardFxPct || 0,
+                    taxQualified,
+                    usdValue
                 };
 
                 const catConfig = CATEGORIES[state.selectedCategory] || CATEGORIES.general;
@@ -1536,28 +1938,26 @@
                 : (state.selectedPhItem ? state.selectedPhItem.phpPrice : null);
 
             const itemLabel = els.phItemInput.value.trim() || (state.selectedPhItem ? state.selectedPhItem.name : 'this item');
+            const cmp = window.TravelLedgerMath.computePhComparison({ foreignInPhp, phPrice });
 
-            if (!phPrice || foreignInPhp <= 0) {
-                els.phDiffBadge.textContent = 'Enter PH price';
-                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700';
+            if (cmp.status === 'none') {
+                els.phDiffBadge.textContent = '';
+                els.phDiffBadge.className = 'hidden shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700';
                 els.phCompareNote.textContent = `Converted cost is ~₱${formatNumber(foreignInPhp, 0)}. Pick a preset, type a PH price, or tap PH Web.`;
                 return;
             }
 
-            const diffPhp = phPrice - foreignInPhp;
-            const pctDiff = Math.abs((diffPhp / phPrice) * 100);
-
-            if (diffPhp > 20) {
-                els.phDiffBadge.textContent = `Save ~₱${formatNumber(diffPhp, 0)} (${formatNumber(pctDiff, 0)}% less)`;
-                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
+            if (cmp.status === 'save') {
+                els.phDiffBadge.textContent = `Save ~₱${formatNumber(cmp.diffPhp, 0)} (${formatNumber(cmp.pctDiff, 0)}% less)`;
+                els.phDiffBadge.className = 'shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
                 els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel}.`;
-            } else if (diffPhp < -20) {
-                els.phDiffBadge.textContent = `+₱${formatNumber(Math.abs(diffPhp), 0)} more than PH`;
-                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800';
+            } else if (cmp.status === 'pricier') {
+                els.phDiffBadge.textContent = `+₱${formatNumber(Math.abs(cmp.diffPhp), 0)} more than PH`;
+                els.phDiffBadge.className = 'shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800';
                 els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel} — pricier than Manila.`;
             } else {
                 els.phDiffBadge.textContent = 'About same as PH';
-                els.phDiffBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800';
+                els.phDiffBadge.className = 'shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800';
                 els.phCompareNote.textContent = `~₱${formatNumber(foreignInPhp, 0)} abroad vs ₱${formatNumber(phPrice, 0)} in PH for ${itemLabel}.`;
             }
         }
@@ -1576,10 +1976,13 @@
             ratesFetching = true;
             setLoadingRates(true);
             try {
+                const prevRatesUSD = { ...state.ratesUSD };
+                const prevSource = state.source;
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 8000);
 
                 const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+                    cache: 'no-store',
                     signal: controller.signal
                 });
                 clearTimeout(timeoutId);
@@ -1613,9 +2016,24 @@
                 }));
 
                 renderRateStatus();
+                renderQuickPills();
+                renderPhPresets();
                 calculateAndRender();
                 renderLedgerUI();
-                if (!silent) showToast('Live exchange rates updated & cached for offline use!', 'success');
+                updateTaxFreeButtonUI();
+                if (!silent) {
+                    fetchWeather();
+                    showToast('Live exchange rates updated & cached for offline use!', 'success');
+                }
+                window.dispatchEvent(new CustomEvent('travel-ledger:rates-updated', {
+                    detail: {
+                        prevRatesUSD: prevSource === 'default' ? null : prevRatesUSD,
+                        nextRatesUSD: mergedRates,
+                        countryCurrency: (COUNTRIES[state.selectedCountry] || COUNTRIES.KR).currency,
+                        homeCurrency: state.homeCurrency,
+                        silent
+                    }
+                }));
             } catch (err) {
                 console.error('Rate sync failed:', err);
                 if (!silent) showToast('Could not reach live rate server. Kept current rates.', 'error');
@@ -1668,6 +2086,7 @@
                     state.homeCurrency = prefs.homeCurrency;
                 }
                 if (prefs.selectedCategory === 'bags_shoes') prefs.selectedCategory = 'shoes';
+                if (prefs.selectedCategory === 'snack') prefs.selectedCategory = 'souvenirs';
                 if (prefs.selectedCategory && CATEGORIES[prefs.selectedCategory]) {
                     state.selectedCategory = prefs.selectedCategory;
                     els.categorySelect.value = prefs.selectedCategory;
@@ -1734,38 +2153,68 @@
 
             const catNames = {
                 general: 'General',
-                snack: 'Snacks',
-                coffee: 'Coffee/Drinks',
+                souvenirs: 'Souvenirs',
+                snack: 'Souvenirs',
+                coffee: 'Coffee & Beverages',
                 dinein: 'Meals',
-                transit: 'Transit',
-                apparel: 'Apparel',
+                transit: 'Transportation',
+                apparel: 'Clothing & Apparel',
                 shoes: 'Shoes',
                 bags: 'Bags',
+                health: 'Health & Lifestyle',
+                electronics: 'Electronics',
                 bags_shoes: 'Bags/Shoes'
             };
 
             const customLabel = els.phItemInput ? els.phItemInput.value.trim() : '';
             const label = customLabel || catNames[state.selectedCategory] || 'Expense';
 
-            const entry = {
+            const baseEntry = {
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 traveler: state.selectedTraveler,
                 label,
                 foreignAmount: snap.foreignAmount,
+                netForeignAmount: snap.netForeignAmount,
                 foreignSymbol: snap.foreignSymbol,
                 foreignCurrency: snap.foreignCurrency,
+                cardFxPct: snap.cardFxPct || 0,
+                taxQualified: Boolean(snap.taxQualified),
                 usdValue: snap.usdValue,
                 timestamp: new Date().toISOString()
             };
 
-            state.ledgerEntries.unshift(entry);
+            const isSplit = Boolean(state.splitAll);
+            const addedEntries = isSplit
+                ? window.TravelLedgerMath.splitExpenseAcrossTravelers(baseEntry, TRAVELERS)
+                : [baseEntry];
+
+            state.ledgerEntries.unshift(...addedEntries);
+            if (isSplit) {
+                state.splitAll = false;
+                updateSplitUI();
+                updateTravelerUI();
+            }
             saveLedgerEntries();
             renderLedgerUI();
 
             // Expand ledger drawer automatically on log so user sees immediate confirmation
             els.ledgerPanel.classList.remove('hidden');
             els.ledgerChevron.style.transform = 'rotate(180deg)';
-            showToast(`Logged ${entry.foreignSymbol}${formatNumber(entry.foreignAmount, entry.foreignAmount >= 100 ? 0 : 2)} under ${entry.traveler}!`, 'success');
+            const amtDecimals = baseEntry.foreignAmount >= 100 ? 0 : 2;
+            const formattedAmt = `${baseEntry.foreignSymbol}${formatNumber(baseEntry.foreignAmount, amtDecimals)}`;
+            showToast(
+                isSplit
+                    ? `Split ${formattedAmt} three ways (${TRAVELERS.join(', ')})!`
+                    : `Logged ${formattedAmt} under ${baseEntry.traveler}!`,
+                'success'
+            );
+            window.dispatchEvent(new CustomEvent('travel-ledger:logged', {
+                detail: {
+                    entry: addedEntries[0],
+                    entries: addedEntries,
+                    splitCount: isSplit ? addedEntries.length : 1
+                }
+            }));
         }
 
         function removeLedgerEntry(id) {
@@ -1776,13 +2225,17 @@
 
         function renderLedgerUI() {
             const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
-            const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
 
             const totalsByTraveler = { John: 0, Arah: 0, Paolo: 0 };
             let grandTotalHome = 0;
 
             state.ledgerEntries.forEach((entry) => {
-                const homeAmt = (entry.usdValue || 0) * homePerUsd;
+                const homeAmt = window.TravelLedgerMath.computeEntryHomeValue(
+                    entry,
+                    state.ratesUSD,
+                    state.homeCurrency,
+                    FALLBACK_RATES_USD
+                );
                 if (entry.traveler in totalsByTraveler) {
                     totalsByTraveler[entry.traveler] += homeAmt;
                 }
@@ -1792,19 +2245,47 @@
             const totalDecimals = grandTotalHome >= 100 ? 0 : 2;
             els.ledgerSummaryTitle.textContent = `🧾 Spend Tally (${state.ledgerEntries.length}) · Total ${homeMeta.symbol}${formatNumber(grandTotalHome, totalDecimals)}`;
 
-            // Render 3-column traveler cards
+            // Render 3-column interactive traveler cards (uniform surface & visible border across all 3)
             els.travelerTallyGrid.innerHTML = '';
             TRAVELERS.forEach((name) => {
                 const amt = totalsByTraveler[name] || 0;
                 const isSelected = name === state.selectedTraveler;
-                const card = document.createElement('div');
-                card.className = isSelected
-                    ? 'p-2 rounded-xl bg-white border-2 border-slate-800 shadow-xs'
-                    : 'p-2 rounded-xl bg-white border border-slate-200/90';
-                card.innerHTML = `
-                    <div class="text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-slate-900' : 'text-slate-400'}">${name}</div>
-                    <div class="font-extrabold text-slate-900 text-xs sm:text-sm mt-0.5 truncate">${homeMeta.symbol}${formatNumber(amt, amt >= 100 ? 0 : 2)}</div>
-                `;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.dataset.travelerCard = name;
+                card.setAttribute('aria-pressed', String(isSelected));
+                card.setAttribute('aria-label', `Switch active traveler to ${name}`);
+                card.className = 'tally-card text-left p-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/70 border border-slate-400/80 transition cursor-pointer';
+
+                const headerRow = document.createElement('div');
+                headerRow.className = 'flex items-center justify-between gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = name;
+                headerRow.appendChild(nameSpan);
+
+                if (isSelected) {
+                    const dot = document.createElement('span');
+                    dot.setAttribute('aria-hidden', 'true');
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0';
+                    headerRow.appendChild(dot);
+                }
+
+                const amtDiv = document.createElement('div');
+                amtDiv.className = 'font-extrabold tabular-nums text-slate-900 text-xs sm:text-sm mt-0.5 truncate';
+                amtDiv.textContent = `${homeMeta.symbol}${formatNumber(amt, amt >= 100 ? 0 : 2)}`;
+
+                card.appendChild(headerRow);
+                card.appendChild(amtDiv);
+
+                card.addEventListener('click', () => {
+                    if (state.selectedTraveler === name) return;
+                    state.selectedTraveler = name;
+                    updateTravelerUI();
+                    savePreferences();
+                    calculateAndRender();
+                    renderLedgerUI();
+                });
                 els.travelerTallyGrid.appendChild(card);
             });
 
@@ -1816,35 +2297,80 @@
             }
 
             state.ledgerEntries.forEach((entry) => {
-                const homeAmt = (entry.usdValue || 0) * homePerUsd;
+                const homeAmt = window.TravelLedgerMath.computeEntryHomeValue(
+                    entry,
+                    state.ratesUSD,
+                    state.homeCurrency,
+                    FALLBACK_RATES_USD
+                );
                 const row = document.createElement('div');
                 row.className = 'pt-1.5 first:pt-0 flex items-center justify-between gap-2 text-[11px]';
-                row.innerHTML = `
-                    <div class="min-w-0">
-                        <span class="inline-block px-1.5 py-0.2 rounded bg-slate-200/80 font-bold text-slate-700 mr-1">${escapeHtml(entry.traveler)}</span>
-                        <span class="font-semibold text-slate-700 truncate">${escapeHtml(entry.label)}</span>
-                        <span class="text-slate-400 ml-1">(${entry.foreignSymbol}${formatNumber(entry.foreignAmount, entry.foreignAmount >= 100 ? 0 : 2)})</span>
-                    </div>
-                    <div class="shrink-0 flex items-center gap-1.5">
-                        <span class="font-bold text-slate-900">${homeMeta.symbol}${formatNumber(homeAmt, homeAmt >= 100 ? 0 : 2)}</span>
-                        <button type="button" aria-label="Delete entry" class="delete-entry-btn text-slate-400 hover:text-rose-600 px-1 font-bold cursor-pointer">×</button>
-                    </div>
-                `;
-                row.querySelector('.delete-entry-btn').addEventListener('click', () => {
+
+                const left = document.createElement('div');
+                left.className = 'min-w-0';
+
+                const travelerSpan = document.createElement('span');
+                travelerSpan.className = 'ledger-traveler-pill inline-block px-1.5 py-0.5 rounded bg-slate-100/90 border border-slate-400/80 font-bold text-slate-700 mr-1.5 leading-tight';
+                travelerSpan.textContent = entry.traveler || '';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'font-semibold text-slate-700 truncate';
+                labelSpan.textContent = entry.label || '';
+
+                const fDecimals = Math.abs(entry.foreignAmount - Math.round(entry.foreignAmount)) > 0.005
+                    ? 2
+                    : (entry.foreignAmount >= 100 ? 0 : 2);
+                const foreignSpan = document.createElement('span');
+                foreignSpan.className = 'text-slate-400 tabular-nums ml-1';
+                foreignSpan.textContent = `(${entry.foreignSymbol || ''}${formatNumber(entry.foreignAmount, fDecimals)})`;
+
+                left.appendChild(travelerSpan);
+                left.appendChild(labelSpan);
+                if (Number.isInteger(entry.splitCount) && entry.splitCount > 1) {
+                    const splitBadge = document.createElement('span');
+                    splitBadge.className = 'ledger-split-badge inline-block px-1 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-blue-100 text-blue-800 ml-1 leading-none align-middle';
+                    splitBadge.textContent = `÷${entry.splitCount}`;
+                    left.appendChild(splitBadge);
+                }
+                left.appendChild(foreignSpan);
+
+                const right = document.createElement('div');
+                right.className = 'shrink-0 flex items-center gap-1.5';
+
+                const homeSpan = document.createElement('span');
+                homeSpan.className = 'font-bold tabular-nums text-slate-900';
+                homeSpan.textContent = `${homeMeta.symbol}${formatNumber(homeAmt, homeAmt >= 100 ? 0 : 2)}`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.setAttribute('aria-label', `Delete ${entry.label || 'expense'} entry`);
+                delBtn.className = 'delete-entry-btn text-slate-400 hover:text-rose-600 px-1 font-bold cursor-pointer';
+                delBtn.textContent = '×';
+                delBtn.addEventListener('click', () => {
                     removeLedgerEntry(entry.id);
                 });
+
+                right.appendChild(homeSpan);
+                right.appendChild(delBtn);
+
+                row.appendChild(left);
+                row.appendChild(right);
                 els.ledgerEntriesList.appendChild(row);
             });
         }
 
         function buildLedgerShareText() {
             const homeMeta = HOME_CURRENCIES[state.homeCurrency] || HOME_CURRENCIES.PHP;
-            const homePerUsd = state.ratesUSD[state.homeCurrency] || FALLBACK_RATES_USD[state.homeCurrency] || 1;
             const totals = { John: 0, Arah: 0, Paolo: 0 };
             let grand = 0;
 
             state.ledgerEntries.forEach((e) => {
-                const val = (e.usdValue || 0) * homePerUsd;
+                const val = window.TravelLedgerMath.computeEntryHomeValue(
+                    e,
+                    state.ratesUSD,
+                    state.homeCurrency,
+                    FALLBACK_RATES_USD
+                );
                 if (e.traveler in totals) totals[e.traveler] += val;
                 grand += val;
             });
@@ -1855,6 +2381,152 @@
                 `Total: ${homeMeta.symbol}${formatNumber(grand, grand >= 100 ? 0 : 2)}`
             ];
             return lines.join('\n');
+        }
+
+        function triggerFileDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function csvCell(val) {
+            return window.TravelLedgerMath.sanitizeCsvCell(val);
+        }
+
+        function exportLedgerJson() {
+            if (state.ledgerEntries.length === 0) {
+                showToast('No logged expenses to export yet.', 'warn');
+                return;
+            }
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                entries: state.ledgerEntries
+            };
+            triggerFileDownload(`travel-ledger-backup-${dateStamp}.json`, JSON.stringify(payload, null, 2), 'application/json');
+            showToast(`Exported ${state.ledgerEntries.length} expense${state.ledgerEntries.length === 1 ? '' : 's'} as JSON.`, 'success');
+        }
+
+        function exportLedgerCsv() {
+            if (state.ledgerEntries.length === 0) {
+                showToast('No logged expenses to export yet.', 'warn');
+                return;
+            }
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const header = ['Date', 'Traveler', 'Item/Category', 'Local Amount', 'Local Currency', 'Home Amount', 'Home Currency', 'USD Equivalent'];
+            const rows = state.ledgerEntries.map((e) => {
+                const usd = window.TravelLedgerMath.computeEntryUsdValue(e, state.ratesUSD, FALLBACK_RATES_USD);
+                const homeAmt = window.TravelLedgerMath.computeEntryHomeValue(e, state.ratesUSD, state.homeCurrency, FALLBACK_RATES_USD);
+                const itemLabel = Number.isInteger(e.splitCount) && e.splitCount > 1
+                    ? `${e.label || ''} (÷${e.splitCount})`.trim()
+                    : (e.label || '');
+                return [
+                    e.timestamp || '',
+                    e.traveler || '',
+                    itemLabel,
+                    Number.isFinite(e.foreignAmount) ? e.foreignAmount : 0,
+                    e.foreignCurrency || '',
+                    homeAmt.toFixed(2),
+                    state.homeCurrency,
+                    usd.toFixed(2)
+                ].map(csvCell).join(',');
+            });
+            const csvText = '\uFEFF' + [header.map(csvCell).join(','), ...rows].join('\r\n');
+            triggerFileDownload(`travel-ledger-${dateStamp}.csv`, csvText, 'text/csv;charset=utf-8');
+            showToast(`Exported ${state.ledgerEntries.length} expense${state.ledgerEntries.length === 1 ? '' : 's'} as CSV.`, 'success');
+        }
+
+        function sanitizeImportedEntry(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const foreignAmount = Number(raw.foreignAmount);
+            const usdValue = Number(raw.usdValue);
+            if (!Number.isFinite(foreignAmount) || foreignAmount <= 0 || !Number.isFinite(usdValue) || usdValue < 0) {
+                return null;
+            }
+            const netForeignAmount = Number(raw.netForeignAmount);
+            const cardFxPct = Number(raw.cardFxPct);
+            const traveler = TRAVELERS.includes(raw.traveler) ? raw.traveler : 'John';
+            const id = typeof raw.id === 'string' && raw.id.trim()
+                ? raw.id.trim()
+                : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const splitCount = Number.isInteger(raw.splitCount) && raw.splitCount >= 2 && raw.splitCount <= 12
+                ? raw.splitCount
+                : undefined;
+            const splitGroupId = typeof raw.splitGroupId === 'string' && raw.splitGroupId.trim()
+                ? raw.splitGroupId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)
+                : undefined;
+            return {
+                id,
+                traveler,
+                label: typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim().slice(0, 80) : 'Expense',
+                foreignAmount,
+                netForeignAmount: Number.isFinite(netForeignAmount) && netForeignAmount > 0 ? netForeignAmount : undefined,
+                foreignSymbol: typeof raw.foreignSymbol === 'string' && raw.foreignSymbol.trim() ? raw.foreignSymbol.replace(/[<>]/g, '').trim().slice(0, 6) : '',
+                foreignCurrency: typeof raw.foreignCurrency === 'string' && raw.foreignCurrency.trim() ? raw.foreignCurrency.replace(/[^A-Za-z]/g, '').slice(0, 6) : '',
+                cardFxPct: Number.isFinite(cardFxPct) && cardFxPct >= 0 ? cardFxPct : 0,
+                taxQualified: Boolean(raw.taxQualified),
+                usdValue,
+                splitCount,
+                splitGroupId,
+                timestamp: typeof raw.timestamp === 'string' && !Number.isNaN(Date.parse(raw.timestamp))
+                    ? raw.timestamp
+                    : new Date().toISOString()
+            };
+        }
+
+        function importLedgerJsonFile(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.entries) ? parsed.entries : null);
+                    if (!rawList) {
+                        showToast('Invalid backup file format.', 'error');
+                        return;
+                    }
+                    const existingIds = new Set(state.ledgerEntries.map((item) => item.id));
+                    const added = [];
+                    let skipped = 0;
+
+                    rawList.forEach((raw) => {
+                        const clean = sanitizeImportedEntry(raw);
+                        if (!clean || existingIds.has(clean.id)) {
+                            skipped += 1;
+                            return;
+                        }
+                        existingIds.add(clean.id);
+                        added.push(clean);
+                    });
+
+                    if (added.length === 0) {
+                        showToast(skipped > 0 ? 'All entries in this backup are already in the tally.' : 'No valid entries found in backup.', 'warn');
+                        return;
+                    }
+
+                    state.ledgerEntries = [...added, ...state.ledgerEntries].sort((a, b) =>
+                        Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0)
+                    );
+                    saveLedgerEntries();
+                    renderLedgerUI();
+                    els.ledgerPanel.classList.remove('hidden');
+                    els.ledgerChevron.style.transform = 'rotate(180deg)';
+                    showToast(`Imported ${added.length} entr${added.length === 1 ? 'y' : 'ies'}${skipped ? ` (${skipped} skipped)` : ''}!`, 'success');
+                } catch (err) {
+                    console.warn('Backup import failed:', err);
+                    showToast('Could not read JSON backup file.', 'error');
+                }
+            };
+            reader.onerror = () => {
+                showToast('Could not read selected file.', 'error');
+            };
+            reader.readAsText(file);
         }
 
         function renderRateStatus() {
@@ -1974,22 +2646,52 @@
 
         // Non-blocking Toast Banner (replaces alert)
         let toastTimer = null;
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', durationMs = 3000) {
             if (!els.toastBanner || !els.toastMessage) return;
             const styles = {
-                success: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200',
-                warn: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200',
-                error: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-rose-50 text-rose-800 border border-rose-200',
-                info: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 bg-slate-100 text-slate-700 border border-slate-200'
+                success: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200',
+                warn: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200',
+                error: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-2 bg-rose-50 text-rose-800 border border-rose-200',
+                info: 'rounded-xl px-3.5 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-2 bg-slate-100 text-slate-700 border border-slate-200'
             };
             els.toastBanner.className = styles[type] || styles.info;
             els.toastMessage.textContent = message;
+            if (els.toastActions) {
+                els.toastActions.innerHTML = '';
+                els.toastActions.classList.add('hidden');
+            }
             els.toastBanner.classList.remove('hidden');
 
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 els.toastBanner.classList.add('hidden');
-            }, 3000);
+            }, durationMs);
+        }
+
+        function showPhSearchFallbackToast(searchUrl, queryText) {
+            showToast('Pop-up blocked here. Open or copy PH search:', 'warn', 9000);
+            if (!els.toastActions) return;
+
+            const link = document.createElement('a');
+            link.href = searchUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 transition';
+            link.textContent = 'Google ↗';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+            copyBtn.textContent = 'Copy query';
+            copyBtn.addEventListener('click', () => {
+                copyToClipboard(queryText, () => {
+                    copyBtn.textContent = 'Copied!';
+                });
+            });
+
+            els.toastActions.appendChild(link);
+            els.toastActions.appendChild(copyBtn);
+            els.toastActions.classList.remove('hidden');
         }
 
         // Safe iFrame-compatible Clipboard Copy using document.execCommand('copy')
@@ -2064,12 +2766,87 @@
             paint();
         })();
 
+        // Service Worker registration & in-app PWA install prompt
+        (function setupPWA() {
+            try { localStorage.removeItem('asia_travel_tw_cache_v1'); } catch (e) {}
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch((err) => {
+                        console.warn('Service worker registration skipped:', err);
+                    });
+                });
+            }
+
+            const wrap = document.getElementById('pwa-install-wrap');
+            const btn = document.getElementById('pwa-install-btn');
+            const label = document.getElementById('pwa-install-label');
+            const iosModal = document.getElementById('ios-install-modal');
+            const iosClose = document.getElementById('ios-install-close');
+            if (!wrap || !btn) return;
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) return;
+
+            const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+            let deferredPrompt = null;
+
+            const syncInstallUI = () => {
+                if (deferredPrompt) {
+                    if (label) label.textContent = 'Install Offline App';
+                    wrap.classList.remove('hidden');
+                } else if (isIOS) {
+                    if (label) label.textContent = 'Add to Home Screen';
+                    wrap.classList.remove('hidden');
+                } else {
+                    wrap.classList.add('hidden');
+                }
+            };
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                syncInstallUI();
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPrompt = null;
+                wrap.classList.add('hidden');
+                showToast('Travel Ledger installed for offline use!', 'success');
+            });
+
+            btn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    try {
+                        const choice = await deferredPrompt.userChoice;
+                        if (choice && choice.outcome === 'accepted') {
+                            deferredPrompt = null;
+                            syncInstallUI();
+                        }
+                    } catch (err) {}
+                    return;
+                }
+                if (isIOS && iosModal) {
+                    iosModal.classList.remove('hidden');
+                }
+            });
+
+            if (iosClose && iosModal) {
+                iosClose.addEventListener('click', () => iosModal.classList.add('hidden'));
+                iosModal.addEventListener('click', (e) => {
+                    if (e.target === iosModal) iosModal.classList.add('hidden');
+                });
+            }
+
+            syncInstallUI();
+        })();
+
         window.onload = function () {
             init();
         };
     </script>
   
-<script data-goatcounter="https://matangtigre.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://matangtigre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
     <script src="fx.js" defer></script>
 </body>
 </html>
