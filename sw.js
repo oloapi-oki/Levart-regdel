@@ -1,12 +1,12 @@
-const SHELL_CACHE = 'travel-ledger-shell-v14';
+const SHELL_CACHE = 'travel-ledger-shell-v16';
 const RUNTIME_CACHE = 'travel-ledger-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css?v=14',
-  './ledger-math.js?v=14',
-  './fx.js?v=14',
+  './styles.css?v=16',
+  './ledger-math.js?v=16',
+  './fx.js?v=16',
   './manifest.json',
   './github_icon_180x180.PNG',
   './pwa-192x192.png',
