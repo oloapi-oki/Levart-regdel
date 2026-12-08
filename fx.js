@@ -77,43 +77,78 @@
     try { SND[name](); } catch (e) {}
   }
 
-  /* ---------- Injected CSS: spring release, title shimmer & larger hit area for the sound toggle ---------- */
+  /* ---------- Injected CSS: spring release & larger hit area for top-row icon toggles ---------- */
   const st = document.createElement('style');
   st.textContent =
-    '#fx-sound-toggle::before{content:"";position:absolute;inset:-10px}' +
+    '#fx-sound-toggle::before,#theme-toggle::before{content:"";position:absolute;inset:-10px -3px}' +
     '@media (prefers-reduced-motion:no-preference){' +
       'button.cursor-pointer{transition-timing-function:' + SPRING + ';transition-duration:.28s}' +
-      '@keyframes fx-title-shimmer{0%,68%{background-position:120% 0}100%{background-position:-120% 0}}' +
-      '@supports (-webkit-background-clip:text){#app-title{background-image:linear-gradient(110deg,rgba(255,255,255,.92) 38%,#ffffff 50%,rgba(255,255,255,.92) 62%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fx-title-shimmer 5.5s ease-in-out infinite}}' +
     '}';
   document.head.appendChild(st);
 
-  /* ---------- Title entrance ---------- */
-  const titleEl = $('app-title');
-  if (titleEl) {
-    anim(titleEl, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: SMOOTH });
-  }
+  /* ---------- Sound on/off icon toggle (header top row) ---------- */
+  const soundBtn = $('fx-sound-toggle');
+  if (soundBtn) {
+    const iconOn = soundBtn.querySelector('.sound-icon-on');
+    const iconOff = soundBtn.querySelector('.sound-icon-off');
+    const wave1 = soundBtn.querySelector('.sound-wave-1');
+    const wave2 = soundBtn.querySelector('.sound-wave-2');
 
-  /* ---------- Sound on/off toggle (traveler row, right side) ---------- */
-  const pillsRow = $('traveler-pills') && $('traveler-pills').parentElement;
-  if (pillsRow) {
-    const b = document.createElement('button');
-    b.id = 'fx-sound-toggle';
-    b.type = 'button';
-    b.className = 'relative ml-auto inline-flex items-center justify-center h-6 px-2.5 rounded-full text-[10px] leading-none font-bold bg-black/30 backdrop-blur-md border border-white/15 text-white/95 hover:bg-black/40 active:scale-95 transition cursor-pointer';
     const paint = () => {
-      b.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
-      b.setAttribute('aria-pressed', String(soundOn));
-      b.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+      if (iconOn) iconOn.classList.toggle('hidden', !soundOn);
+      if (iconOff) iconOff.classList.toggle('hidden', soundOn);
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+      soundBtn.title = soundOn ? 'Sound on (tap to mute)' : 'Sound off (tap for sound)';
     };
-    b.addEventListener('click', () => {
+
+    soundBtn.addEventListener('click', () => {
       soundOn = !soundOn;
       try { localStorage.setItem(KEY, soundOn ? 'on' : 'off'); } catch (e) {}
       paint();
-      if (soundOn && unlock()) SND.tick();
+      anim(
+        soundBtn,
+        [{ transform: 'scale(1)' }, { transform: 'scale(0.84)', offset: 0.28 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'scale(1)' }],
+        { duration: 340, easing: SPRING }
+      );
+      if (soundOn) {
+        anim(iconOn, [{ transform: 'scale(0.75)' }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 320, easing: SPRING });
+        anim(wave1, [{ opacity: 0.15, transform: 'translateX(-2px) scale(0.85)' }, { opacity: 1, transform: 'translateX(1px) scale(1.06)', offset: 0.55 }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 40, easing: SMOOTH });
+        anim(wave2, [{ opacity: 0.15, transform: 'translateX(-2px) scale(0.85)' }, { opacity: 1, transform: 'translateX(1px) scale(1.06)', offset: 0.55 }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 110, easing: SMOOTH });
+        if (unlock()) SND.tick();
+      } else {
+        anim(iconOff, [{ transform: 'translateX(0) scale(0.9)' }, { transform: 'translateX(-2.5px)', offset: 0.25 }, { transform: 'translateX(2.5px)', offset: 0.55 }, { transform: 'translateX(-1px)', offset: 0.8 }, { transform: 'none' }], { duration: 300, easing: SMOOTH });
+      }
     });
     paint();
-    pillsRow.appendChild(b);
+  }
+
+  /* ---------- Dark / Light mode icon press animation (header top row) ---------- */
+  const themeBtn = $('theme-toggle');
+  if (themeBtn) {
+    const sunIcon = themeBtn.querySelector('.theme-icon-sun');
+    const moonIcon = themeBtn.querySelector('.theme-icon-moon');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      anim(
+        themeBtn,
+        [{ transform: 'scale(1)' }, { transform: 'scale(0.84)', offset: 0.28 }, { transform: 'scale(1.12)', offset: 0.65 }, { transform: 'scale(1)' }],
+        { duration: 340, easing: SPRING }
+      );
+      if (isDark) {
+        anim(
+          moonIcon,
+          [{ opacity: 0.35, transform: 'rotate(-40deg) scale(0.6)' }, { opacity: 1, transform: 'rotate(10deg) scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
+          { duration: 380, easing: SPRING }
+        );
+      } else {
+        anim(
+          sunIcon,
+          [{ opacity: 0.35, transform: 'rotate(-55deg) scale(0.6)' }, { opacity: 1, transform: 'rotate(18deg) scale(1.15)', offset: 0.6 }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }],
+          { duration: 380, easing: SPRING }
+        );
+      }
+    });
   }
 
   /* ---------- Number roll on the converted amount (locale-safe via data-raw-value) ---------- */

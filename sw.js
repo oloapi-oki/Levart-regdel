@@ -1,12 +1,12 @@
-const SHELL_CACHE = 'travel-ledger-shell-v13';
+const SHELL_CACHE = 'travel-ledger-shell-v14';
 const RUNTIME_CACHE = 'travel-ledger-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './styles.css',
-  './ledger-math.js',
-  './fx.js',
+  './styles.css?v=14',
+  './ledger-math.js?v=14',
+  './fx.js?v=14',
   './manifest.json',
   './github_icon_180x180.PNG',
   './pwa-192x192.png',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (BYPASS_HOSTS.has(url.hostname)) return;
 
-  // Navigation requests: try network first for fresh updates, fall back offline to cached shell
+  // Navigation requests: network-first for fresh updates, fall back offline to cached shell
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -71,17 +71,20 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() =>
-          caches.match('./index.html').then((cached) => cached || caches.match('./'))
+          caches.open(SHELL_CACHE).then((cache) =>
+            cache.match('./index.html').then((cached) => cached || cache.match('./'))
+          )
         )
     );
     return;
   }
 
-  // Same-origin static assets: cache-first with background refresh
+  // Same-origin code assets (.js/.css/.json): network-first so HTML and JS never drift out of sync
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
+    const isCodeAsset = /\.(?:js|css|json)$/i.test(url.pathname);
+    if (isCodeAsset) {
+      event.respondWith(
+        fetch(request)
           .then((response) => {
             if (response && response.ok) {
               const copy = response.clone();
@@ -89,10 +92,29 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() =>
+            caches.open(SHELL_CACHE).then((cache) => cache.match(request))
+          )
+      );
+      return;
+    }
 
-        return cached || networkFetch;
-      })
+    // Static images/icons: cache-first with background refresh
+    event.respondWith(
+      caches.open(SHELL_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const networkFetch = fetch(request)
+            .then((response) => {
+              if (response && response.ok) {
+                cache.put(request, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cached);
+
+          return cached || networkFetch;
+        })
+      )
     );
     return;
   }
