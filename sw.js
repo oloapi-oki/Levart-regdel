@@ -17,8 +17,7 @@ const PRECACHE_URLS = [
 const BYPASS_HOSTS = new Set([
   'open.er-api.com',
   'api.open-meteo.com',
-  'www.gstatic.com',
-  'gc.zgo.at'
+  'www.gstatic.com'
 ]);
 
 const RUNTIME_ASSET_HOSTS = new Set([

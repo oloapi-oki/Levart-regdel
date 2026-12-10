@@ -18,7 +18,7 @@
 | API Keys & Secrets | `index.html`, `fx.js`, `server.js` | No private API keys, tokens, or credentials exist in client or server code; all exchange-rate, weather, and connectivity checks use keyless public endpoints. |
 | Dependency Vulnerabilities | `package.json`, `bun.lock` | `bun audit` checked all 130 packages and found 0 known vulnerabilities. |
 | Outbound Navigation & Links | `index.html` | External Google search pop-ups use `noopener,noreferrer` (and fallback links use `rel="noopener noreferrer"`). |
-| Service Worker Cache Scope | `sw.js` | Only `GET` requests over HTTP/HTTPS are handled; live API endpoints (`open.er-api.com`, `api.open-meteo.com`, `www.gstatic.com`, `gc.zgo.at`) bypass the cache. |
+| Service Worker Cache Scope | `sw.js` | Only `GET` requests over HTTP/HTTPS are handled; live API endpoints (`open.er-api.com`, `api.open-meteo.com`, `www.gstatic.com`) bypass the cache. |
 
 ## PoC Verification
 
