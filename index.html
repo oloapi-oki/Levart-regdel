@@ -24,7 +24,7 @@
     <link rel="apple-touch-icon" href="github_icon_180x180.PNG">
     <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="styles.css?v=16">
+    <link rel="stylesheet" href="styles.css?v=19">
     <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -69,6 +69,10 @@
         @media (prefers-reduced-motion: reduce) {
             #header-flight-plane {
                 display: none;
+            }
+            #tax-free-spend-box,
+            #tax-free-progress-fill {
+                transition: none !important;
             }
         }
 
@@ -127,17 +131,24 @@
         html.dark #app-card > :not(#header-banner) .bg-emerald-100 { background-color: rgba(16,185,129,.18); }
         html.dark #app-card > :not(#header-banner) .bg-teal-100 { background-color: rgba(20,184,166,.18); }
         html.dark #app-card > :not(#header-banner) .bg-sky-100 { background-color: rgba(14,165,233,.18); }
-        html.dark #app-card > :not(#header-banner) .bg-amber-100 { background-color: rgba(245,158,11,.18); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-100 { background-color: rgba(245,158,11,.22); }
         html.dark #app-card > :not(#header-banner) .bg-rose-100 { background-color: rgba(244,63,94,.18); }
         html.dark #app-card > :not(#header-banner) .bg-emerald-50 { background-color: rgba(16,185,129,.12); }
-        html.dark #app-card > :not(#header-banner) .bg-amber-50 { background-color: rgba(245,158,11,.12); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-50,
+        html.dark #app-card > :not(#header-banner) .bg-amber-50\/95 { background-color: rgba(245,158,11,.13); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-200\/75 { background-color: rgba(245,158,11,.22); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-200\/90 { background-color: rgba(245,158,11,.28); }
+        html.dark #app-card > :not(#header-banner) .bg-amber-500 { background-color: #fbbf24; }
+        html.dark #app-card > :not(#header-banner) .bg-amber-600 { background-color: #f59e0b; }
         html.dark #app-card > :not(#header-banner) .bg-rose-50 { background-color: rgba(244,63,94,.12); }
         html.dark #app-card > :not(#header-banner) .hover\:bg-emerald-100:hover { background-color: rgba(16,185,129,.26); }
         html.dark #app-card > :not(#header-banner) .hover\:bg-rose-50:hover { background-color: rgba(244,63,94,.16); }
         html.dark #app-card > :not(#header-banner) .text-emerald-800 { color: #6ee7b7; }
         html.dark #app-card > :not(#header-banner) .text-teal-800 { color: #5eead4; }
         html.dark #app-card > :not(#header-banner) .text-sky-800 { color: #7dd3fc; }
+        html.dark #app-card > :not(#header-banner) .text-amber-900 { color: #fef3c7; }
         html.dark #app-card > :not(#header-banner) .text-amber-800 { color: #fcd34d; }
+        html.dark #app-card > :not(#header-banner) .text-amber-700 { color: #fde68a; }
         html.dark #app-card > :not(#header-banner) .text-amber-600 { color: #fbbf24; }
         html.dark #app-card > :not(#header-banner) .text-rose-800 { color: #fda4af; }
         html.dark #app-card > :not(#header-banner) .text-rose-700 { color: #fda4af; }
@@ -145,7 +156,8 @@
         html.dark #app-card > :not(#header-banner) .hover\:text-rose-700:hover { color: #fecdd3; }
         html.dark #app-card > :not(#header-banner) .border-emerald-200,
         html.dark #app-card > :not(#header-banner) .border-emerald-300 { border-color: rgba(16,185,129,.4); }
-        html.dark #app-card > :not(#header-banner) .border-amber-200 { border-color: rgba(245,158,11,.4); }
+        html.dark #app-card > :not(#header-banner) .border-amber-200 { border-color: rgba(245,158,11,.42); }
+        html.dark #app-card > :not(#header-banner) .border-amber-300 { border-color: rgba(251,191,36,.55); }
         html.dark #app-card > :not(#header-banner) .border-rose-200 { border-color: rgba(244,63,94,.4); }
         html.dark #traveler-tally-grid .tally-card { background-color: #1a273d; border-color: #4b6587; }
         html.dark #traveler-tally-grid .tally-card:hover { background-color: #22324d; border-color: #607da3; }
@@ -430,10 +442,10 @@
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <!-- Active Adjustment Pills (appear only when Tax Refund or a card/GCash fee is active) -->
-                        <div id="adjustment-summary" class="hidden flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-semibold"></div>
+                        <div id="adjustment-summary" class="hidden flex flex-wrap items-center gap-1 mt-1 text-[11px] font-semibold"></div>
 
                         <!-- Large Converted Amount -->
-                        <div class="flex items-baseline gap-1.5 min-w-0 mt-2">
+                        <div class="flex items-baseline gap-1.5 min-w-0 mt-1.5">
                         <span id="home-symbol" class="text-2xl font-bold text-slate-600 shrink-0">₱</span>
                         <span id="converted-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 break-all">
                             420.22
@@ -662,7 +674,7 @@
         </div>
     </div>
 
-    <script src="ledger-math.js?v=16"></script>
+    <script src="ledger-math.js?v=19"></script>
     <script>
         /**
          * ASIA TRAVEL CURRENCY & VALUE CHECKER
@@ -1199,7 +1211,7 @@
                 renderPhPresets();
                 savePreferences();
                 calculateAndRender();
-                if (!prevEligible && taxFreeApplies() && state.taxFreeEnabled) {
+                if (!prevEligible && state.taxFreeEnabled && taxFreeApplies()) {
                     const country = COUNTRIES[state.selectedCountry] || COUNTRIES.KR;
                     showToast(`Tax Refund ON — ${getTaxFreeInfoText(country)}`, 'info', 5500);
                 }
@@ -1784,6 +1796,7 @@
             const row = els.adjustmentSummary;
             if (!row || row.classList.contains('hidden')) return;
             row.style.marginLeft = '0px';
+            if (document.getElementById('tax-free-spend-box')) return;
             const anchor = (!state.reverseMode ? els.homeCurrencySelect : (els.reverseTargetBadge || els.homeCurrencySelect));
             if (!anchor) return;
             const off = Math.round(anchor.getBoundingClientRect().left - row.getBoundingClientRect().left);
@@ -1887,32 +1900,102 @@
                 els.convertedAmount.dataset.decimals = String(displayDecimals);
                 els.convertedAmount.textContent = formatNumber(displayRaw, displayDecimals);
 
-                const pills = [];
+                const summaryParts = [];
+                let taxBoxEl = document.getElementById('tax-free-spend-box');
+
                 if (taxEligible && foreignAmount > 0) {
                     const minSpendLabel = `${country.symbol}${formatNumber(minSpend, minSpend >= 100 || minSpend % 1 === 0 ? 0 : 2)}`;
-                    if (taxQualified) {
-                        pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-emerald-100 text-emerald-800">Tax-Free Minimum Spend: ${minSpendLabel} met · Net ${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}</span>`);
-                    } else {
-                        const pctWidth = Math.max(4, Math.round(taxProgressPct));
-                        pills.push(`<span class="relative overflow-hidden max-w-full truncate px-2 py-0.5 pb-1 rounded-md border border-transparent bg-amber-100 text-amber-800">Tax-Free Minimum Spend: ${minSpendLabel} · Add ${country.symbol}${formatNumber(taxShortfall, taxShortfall >= 100 ? 0 : 2)} more<span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[2px] bg-amber-300/60"><span class="block h-full bg-amber-600 transition-all duration-300" style="width:${pctWidth}%"></span></span></span>`);
+
+                    if (!taxBoxEl) {
+                        taxBoxEl = document.createElement('div');
+                        taxBoxEl.id = 'tax-free-spend-box';
+                        taxBoxEl.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
+                                <span id="tax-free-spend-primary" class="min-w-0 max-w-full shrink-0 font-bold tabular-nums break-words"></span>
+                                <span id="tax-free-spend-secondary" class="min-w-0 max-w-full shrink-0 font-semibold tabular-nums break-words"></span>
+                            </div>
+                            <div id="tax-free-progress-track" class="mt-1 h-[3px] w-full overflow-hidden rounded-full transition-colors duration-300" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Tax-free minimum spend progress">
+                                <div id="tax-free-progress-fill" class="h-full rounded-full transition-all duration-300" style="width:0%"></div>
+                            </div>
+                        `;
+                        els.adjustmentSummary.prepend(taxBoxEl);
                     }
-                }
-                if (state.cardFxPct > 0) {
-                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-amber-100 text-amber-800">${state.cardLabel}</span>`);
-                } else if (els.cardFxSelect.value === '0' && els.cardFxSelect.options[els.cardFxSelect.selectedIndex]?.text.includes('GCash')) {
-                    pills.push(`<span class="max-w-full truncate px-2 py-0.5 rounded-md border border-transparent bg-sky-100 text-sky-800">GCash 0% FX</span>`);
+
+                    const primaryEl = taxBoxEl.querySelector('#tax-free-spend-primary');
+                    const secondaryEl = taxBoxEl.querySelector('#tax-free-spend-secondary');
+                    const trackEl = taxBoxEl.querySelector('#tax-free-progress-track');
+                    const fillEl = taxBoxEl.querySelector('#tax-free-progress-fill');
+
+                    const pctWidth = taxQualified ? 100 : Math.max(4, Math.round(taxProgressPct));
+                    if (taxQualified) {
+                        const netLocalLabel = `${country.symbol}${formatNumber(netForeignAmount, netForeignAmount >= 100 ? 0 : 2)}`;
+                        taxBoxEl.className = 'w-full min-w-0 rounded-lg border border-amber-300 bg-amber-100 px-2 py-1 text-amber-900 transition-colors duration-300';
+                        if (trackEl) {
+                            trackEl.className = 'mt-1 h-[3px] w-full overflow-hidden rounded-full bg-amber-200/90 transition-colors duration-300';
+                            trackEl.setAttribute('aria-valuenow', '100');
+                        }
+                        if (fillEl) {
+                            fillEl.className = 'h-full rounded-full bg-amber-600 transition-all duration-300';
+                            fillEl.style.width = '100%';
+                        }
+                        const pText = `Min ${minSpendLabel} met`;
+                        const sText = `Net ${netLocalLabel}`;
+                        if (primaryEl) primaryEl.textContent = pText;
+                        if (secondaryEl) secondaryEl.textContent = sText;
+                        summaryParts.push(`${pText} · ${sText}`);
+                    } else {
+                        const shortfallLocalLabel = `${country.symbol}${formatNumber(taxShortfall, taxShortfall >= 100 ? 0 : 2)}`;
+                        taxBoxEl.className = 'w-full min-w-0 rounded-lg border border-amber-200 bg-amber-50/95 px-2 py-1 text-amber-800 transition-colors duration-300';
+                        if (trackEl) {
+                            trackEl.className = 'mt-1 h-[3px] w-full overflow-hidden rounded-full bg-amber-200/75 transition-colors duration-300';
+                            trackEl.setAttribute('aria-valuenow', String(Math.round(taxProgressPct)));
+                        }
+                        if (fillEl) {
+                            fillEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+                            fillEl.style.width = `${pctWidth}%`;
+                        }
+                        const pText = `Min ${minSpendLabel}`;
+                        const sText = `+${shortfallLocalLabel} to go`;
+                        if (primaryEl) primaryEl.textContent = pText;
+                        if (secondaryEl) secondaryEl.textContent = sText;
+                        summaryParts.push(`${pText} · ${sText}`);
+                    }
+                } else if (taxBoxEl) {
+                    taxBoxEl.remove();
                 }
 
-                if (pills.length > 0) {
-                    els.adjustmentSummary.innerHTML = pills.join('');
+                let cardPillEl = document.getElementById('card-fx-pill');
+                let cardPillText = '';
+                let cardPillClass = '';
+                if (state.cardFxPct > 0) {
+                    cardPillText = state.cardLabel;
+                    cardPillClass = 'min-w-0 max-w-full break-words px-2 py-0.5 rounded-md border border-transparent bg-amber-100 text-amber-800';
+                } else if (els.cardFxSelect.value === '0' && els.cardFxSelect.options[els.cardFxSelect.selectedIndex]?.text.includes('GCash')) {
+                    cardPillText = 'GCash 0% FX';
+                    cardPillClass = 'min-w-0 max-w-full break-words px-2 py-0.5 rounded-md border border-transparent bg-sky-100 text-sky-800';
+                }
+
+                if (cardPillText) {
+                    if (!cardPillEl) {
+                        cardPillEl = document.createElement('span');
+                        cardPillEl.id = 'card-fx-pill';
+                        els.adjustmentSummary.appendChild(cardPillEl);
+                    }
+                    cardPillEl.className = cardPillClass;
+                    cardPillEl.textContent = cardPillText;
+                    summaryParts.push(cardPillText);
+                } else if (cardPillEl) {
+                    cardPillEl.remove();
+                }
+
+                if (summaryParts.length > 0) {
                     els.adjustmentSummary.classList.remove('hidden');
                     alignAdjustmentSummary();
                 } else {
-                    els.adjustmentSummary.innerHTML = '';
                     els.adjustmentSummary.classList.add('hidden');
                 }
 
-                state.lastCalculatedSummary = `[${state.selectedTraveler}] ${country.symbol}${formatNumber(foreignAmount, foreignAmount >= 100 ? 0 : 2)} ${country.currency} = ${homeMeta.symbol}${formatNumber(convertedValue, outDecimals)} ${state.homeCurrency}${pills.length ? ' (' + pills.map(p => p.replace(/<[^>]+>/g, '')).join(', ') + ')' : ''}`;
+                state.lastCalculatedSummary = `[${state.selectedTraveler}] ${country.symbol}${formatNumber(foreignAmount, foreignAmount >= 100 ? 0 : 2)} ${country.currency} = ${homeMeta.symbol}${formatNumber(convertedValue, outDecimals)} ${state.homeCurrency}${summaryParts.length ? ' (' + summaryParts.join(', ') + ')' : ''}`;
                 state.lastConvertedSnapshot = {
                     foreignAmount,
                     netForeignAmount,
@@ -2894,6 +2977,6 @@
         };
     </script>
   
-    <script src="fx.js?v=16" defer></script>
+    <script src="fx.js?v=19" defer></script>
 </body>
 </html>
