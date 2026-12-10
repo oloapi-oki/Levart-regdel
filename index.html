@@ -123,9 +123,11 @@
         html.dark #app-card > :not(#header-banner) .focus\:ring-slate-300:focus { --tw-ring-color: #475569; }
         html.dark #input-box:focus-within { border-color: #3b82f6; }
 
-        /* Primary "Log" button flips to a light pill in dark mode */
-        html.dark #log-spend-btn { background-color: #f1f5f9; color: #0f172a; }
-        html.dark #log-spend-btn:hover { background-color: #ffffff; }
+        /* Primary "Log" and "Export JSON" buttons flip to light pills in dark mode */
+        html.dark #log-spend-btn,
+        html.dark #export-ledger-json-btn { background-color: #f1f5f9; color: #0f172a; }
+        html.dark #log-spend-btn:hover,
+        html.dark #export-ledger-json-btn:hover { background-color: #ffffff; }
 
         /* Verdict / status tints */
         html.dark #app-card > :not(#header-banner) .bg-emerald-100 { background-color: rgba(16,185,129,.18); }
@@ -602,7 +604,7 @@
                         <!-- Recent logged items list -->
                         <div id="ledger-entries-list" class="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-slate-200/60"></div>
                         <!-- Ledger Footer Actions -->
-                        <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
+                        <div class="pt-2 border-t border-slate-200/80">
                             <div class="flex items-center justify-between gap-2">
                                 <button id="copy-ledger-btn" type="button" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 transition cursor-pointer">
                                     Copy Tally Summary
@@ -610,18 +612,6 @@
                                 <button id="clear-ledger-btn" type="button" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
                                     Reset Tally
                                 </button>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <button id="export-ledger-json-btn" type="button" title="Download full Spend Tally backup as JSON" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
-                                    Export JSON
-                                </button>
-                                <button id="export-ledger-csv-btn" type="button" title="Download Spend Tally spreadsheet as CSV" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
-                                    Export CSV
-                                </button>
-                                <button id="import-ledger-json-btn" type="button" title="Restore or merge a Spend Tally JSON backup" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
-                                    Import JSON
-                                </button>
-                                <input id="import-ledger-file" type="file" accept=".json,application/json" class="hidden" aria-label="Import Spend Tally JSON backup">
                             </div>
                         </div>
                     </div>
@@ -637,6 +627,69 @@
                     </button>
                     <div id="cheatsheet-panel" class="hidden mt-2 grid grid-cols-2 gap-2 text-xs">
                         <!-- Populated dynamically per country -->
+                    </div>
+                </div>
+
+                <!-- Collapsible Data Backup & Restore Drawer (below Typical Local Prices, collapsed by default) -->
+                <div class="pt-1 border-t border-slate-100">
+                    <button id="toggle-backup-btn" type="button" aria-expanded="false" aria-controls="backup-panel" class="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-slate-600 hover:text-slate-900 py-1.5 transition cursor-pointer">
+                        <span class="inline-flex items-center gap-2 min-w-0">
+                            <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                                <path d="M4 5v6c0 1.66 3.58 3 8 3 .73 0 1.44-.04 2.11-.11"></path>
+                                <path d="M4 11v6c0 1.66 3.58 3 8 3 .47 0 .93-.02 1.38-.05"></path>
+                                <path d="M20 5v5.5"></path>
+                                <path d="M20 14v3h-3"></path>
+                                <path d="M16 20.5a4 4 0 1 0 1.1-5.8L20 17"></path>
+                            </svg>
+                            <span>Data Backup &amp; Restore</span>
+                        </span>
+                        <svg id="backup-chevron" class="w-4 h-4 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="backup-panel" class="hidden mt-1.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3 text-xs">
+                        <div class="space-y-1">
+                            <p class="text-[11px] text-slate-600 leading-snug">Protect your travel records with a local backup.</p>
+                            <p id="last-backup-display" class="hidden text-[11px] font-medium text-slate-500 tabular-nums"></p>
+                        </div>
+                        <div class="space-y-2.5 divide-y divide-slate-200/60">
+                            <!-- Primary Full Backup: Export JSON -->
+                            <div class="flex items-center justify-between gap-3 pt-0 first:pt-0">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-slate-800">Export Backup</div>
+                                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">Save tally entries, traveler records, preferences, and cached rates to a local JSON file.</p>
+                                </div>
+                                <button id="export-ledger-json-btn" type="button" class="shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 hover:bg-slate-800 active:scale-95 text-white shadow-xs transition cursor-pointer whitespace-nowrap">
+                                    Export JSON
+                                </button>
+                            </div>
+                            <!-- Spreadsheet Export: Export CSV -->
+                            <div class="flex items-center justify-between gap-3 pt-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-slate-800">Spreadsheet Report</div>
+                                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">Export expense rows as CSV for Excel, Numbers, or Google Sheets.</p>
+                                </div>
+                                <button id="export-ledger-csv-btn" type="button" class="shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 transition cursor-pointer whitespace-nowrap">
+                                    Export CSV
+                                </button>
+                            </div>
+                            <!-- Backup Restore: Import JSON -->
+                            <div class="flex items-center justify-between gap-3 pt-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-slate-800">Restore Backup</div>
+                                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">Select a previously exported JSON backup to validate and restore on this device.</p>
+                                </div>
+                                <button id="import-ledger-json-btn" type="button" class="shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-[11px] font-bold bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 transition cursor-pointer whitespace-nowrap">
+                                    Import JSON
+                                </button>
+                                <input id="import-ledger-file" type="file" accept=".json,application/json" class="hidden" aria-label="Import Spend Tally JSON backup">
+                            </div>
+                        </div>
+                        <div id="backup-status-message" role="status" aria-live="polite" class="hidden rounded-xl px-2.5 py-2 text-[11px] font-medium leading-snug"></div>
+                        <p class="text-[10px] text-slate-400 leading-snug pt-2 border-t border-slate-200/60">
+                            Backups stay strictly on this device and are never uploaded or synced externally.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -671,6 +724,28 @@
             <button id="ios-install-close" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 transition cursor-pointer">
                 Got it
             </button>
+        </div>
+    </div>
+
+    <!-- Backup Restore / Tally Replace Confirmation Modal -->
+    <div id="backup-confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="backup-confirm-title" aria-describedby="backup-confirm-message">
+        <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 shadow-xl text-slate-900 dark:text-slate-100 space-y-3.5">
+            <div class="space-y-1">
+                <h3 id="backup-confirm-title" class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Confirm Backup Restore</h3>
+                <p id="backup-confirm-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+            <div id="backup-confirm-meta" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5 tabular-nums"></div>
+            <div class="flex flex-col gap-2 pt-1">
+                <button id="backup-confirm-replace-btn" type="button" class="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white active:scale-[0.98] transition cursor-pointer">
+                    Replace Existing Records
+                </button>
+                <button id="backup-confirm-merge-btn" type="button" class="hidden w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 active:scale-[0.98] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    Merge New Entries Only
+                </button>
+                <button id="backup-confirm-cancel-btn" type="button" class="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                    Cancel
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1042,6 +1117,9 @@
         const STORAGE_KEY_RATES = 'asia_travel_fx_rates_v1';
         const STORAGE_KEY_PREFS = 'asia_travel_fx_prefs_v1';
         const STORAGE_KEY_LEDGER = 'asia_travel_fx_ledger_v1';
+        const STORAGE_KEY_THEME = 'asia_travel_fx_theme_v1';
+        const STORAGE_KEY_SOUND = 'asia_travel_fx_sound_v1';
+        const STORAGE_KEY_LAST_BACKUP = 'asia_travel_fx_last_backup_v1';
         const TRAVELERS = ['John', 'Arah', 'Paolo'];
 
         // App State
@@ -1142,6 +1220,18 @@
             exportLedgerCsvBtn: document.getElementById('export-ledger-csv-btn'),
             importLedgerJsonBtn: document.getElementById('import-ledger-json-btn'),
             importLedgerFile: document.getElementById('import-ledger-file'),
+            toggleBackupBtn: document.getElementById('toggle-backup-btn'),
+            backupChevron: document.getElementById('backup-chevron'),
+            backupPanel: document.getElementById('backup-panel'),
+            lastBackupDisplay: document.getElementById('last-backup-display'),
+            backupStatusMessage: document.getElementById('backup-status-message'),
+            backupConfirmModal: document.getElementById('backup-confirm-modal'),
+            backupConfirmTitle: document.getElementById('backup-confirm-title'),
+            backupConfirmMessage: document.getElementById('backup-confirm-message'),
+            backupConfirmMeta: document.getElementById('backup-confirm-meta'),
+            backupConfirmReplaceBtn: document.getElementById('backup-confirm-replace-btn'),
+            backupConfirmMergeBtn: document.getElementById('backup-confirm-merge-btn'),
+            backupConfirmCancelBtn: document.getElementById('backup-confirm-cancel-btn'),
             toggleCheatsheetBtn: document.getElementById('toggle-cheatsheet-btn'),
             cheatsheetTitle: document.getElementById('cheatsheet-title'),
             cheatsheetChevron: document.getElementById('cheatsheet-chevron'),
@@ -1164,6 +1254,7 @@
             renderRateStatus();
             calculateAndRender();
             renderLedgerUI();
+            renderLastBackupDate();
             maybeAutoRefreshRates();
         }
 
@@ -1295,12 +1386,23 @@
             });
 
             els.clearLedgerBtn.addEventListener('click', () => {
-                if (state.ledgerEntries.length === 0) return;
-                state.ledgerEntries = [];
-                saveLedgerEntries();
-                renderLedgerUI();
-                showToast('Spend tally reset.', 'info');
+                if (state.ledgerEntries.length === 0) {
+                    showToast('Spend tally is already empty.', 'info');
+                    return;
+                }
+                openResetTallyConfirmModal();
             });
+
+            if (els.toggleBackupBtn && els.backupPanel) {
+                els.toggleBackupBtn.addEventListener('click', () => {
+                    const isHidden = els.backupPanel.classList.contains('hidden');
+                    els.backupPanel.classList.toggle('hidden', !isHidden);
+                    els.toggleBackupBtn.setAttribute('aria-expanded', String(isHidden));
+                    if (els.backupChevron) {
+                        els.backupChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+                    }
+                });
+            }
 
             if (els.exportLedgerJsonBtn) {
                 els.exportLedgerJsonBtn.addEventListener('click', exportLedgerJson);
@@ -1318,6 +1420,36 @@
                 els.importLedgerFile.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
                     if (file) importLedgerJsonFile(file);
+                });
+            }
+
+            if (els.backupConfirmModal) {
+                els.backupConfirmReplaceBtn.addEventListener('click', () => {
+                    if (!pendingConfirmState) return;
+                    if (pendingConfirmState.type === 'reset') {
+                        state.ledgerEntries = [];
+                        saveLedgerEntries();
+                        renderLedgerUI();
+                        closeConfirmModal();
+                        showToast('Spend tally reset. Preferences and rates preserved.', 'info');
+                        return;
+                    }
+                    if (pendingConfirmState.type === 'import') {
+                        applyBackupRestore('replace');
+                    }
+                });
+                els.backupConfirmMergeBtn.addEventListener('click', () => {
+                    if (!pendingConfirmState || pendingConfirmState.type !== 'import') return;
+                    applyBackupRestore('merge');
+                });
+                els.backupConfirmCancelBtn.addEventListener('click', () => closeConfirmModal(true));
+                els.backupConfirmModal.addEventListener('click', (e) => {
+                    if (e.target === els.backupConfirmModal) closeConfirmModal(true);
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && els.backupConfirmModal && !els.backupConfirmModal.classList.contains('hidden')) {
+                        closeConfirmModal(true);
+                    }
                 });
             }
 
@@ -2530,19 +2662,99 @@
             return window.TravelLedgerMath.sanitizeCsvCell(val);
         }
 
-        function exportLedgerJson() {
-            if (state.ledgerEntries.length === 0) {
-                showToast('No logged expenses to export yet.', 'warn');
+        function setBackupStatus(message, type = 'info') {
+            const el = els.backupStatusMessage;
+            if (!el) return;
+            if (!message) {
+                el.textContent = '';
+                el.classList.add('hidden');
                 return;
             }
-            const dateStamp = new Date().toISOString().slice(0, 10);
-            const payload = {
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                entries: state.ledgerEntries
+            const classes = {
+                success: 'rounded-xl px-2.5 py-2 text-[11px] font-medium leading-snug bg-emerald-50 text-emerald-800 border border-emerald-200',
+                warn: 'rounded-xl px-2.5 py-2 text-[11px] font-medium leading-snug bg-amber-50 text-amber-800 border border-amber-200',
+                error: 'rounded-xl px-2.5 py-2 text-[11px] font-medium leading-snug bg-rose-50 text-rose-800 border border-rose-200',
+                info: 'rounded-xl px-2.5 py-2 text-[11px] font-medium leading-snug bg-white text-slate-700 border border-slate-200'
             };
+            el.className = classes[type] || classes.info;
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        function renderLastBackupDate() {
+            const el = els.lastBackupDisplay;
+            if (!el) return;
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY_LAST_BACKUP);
+            } catch (err) {
+                raw = null;
+            }
+            if (!raw || Number.isNaN(Date.parse(raw))) {
+                el.textContent = '';
+                el.classList.add('hidden');
+                return;
+            }
+            const formatted = new Date(raw).toLocaleString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            el.textContent = `Last backup exported: ${formatted}`;
+            el.classList.remove('hidden');
+        }
+
+        function buildFullBackupPayload() {
+            const nowIso = new Date().toISOString();
+            let savedTheme = null;
+            let savedSound = null;
+            let hasSavedRates = state.source !== 'default';
+            try {
+                const rawTheme = localStorage.getItem(STORAGE_KEY_THEME);
+                if (rawTheme === 'light' || rawTheme === 'dark') savedTheme = rawTheme;
+                const rawSound = localStorage.getItem(STORAGE_KEY_SOUND);
+                if (rawSound === 'on') savedSound = true;
+                else if (rawSound === 'off') savedSound = false;
+                if (!hasSavedRates && localStorage.getItem(STORAGE_KEY_RATES)) hasSavedRates = true;
+            } catch (err) {}
+
+            return {
+                version: 2,
+                exportedAt: nowIso,
+                entries: state.ledgerEntries,
+                preferences: {
+                    selectedTraveler: state.selectedTraveler,
+                    selectedCountry: state.selectedCountry,
+                    homeCurrency: state.homeCurrency,
+                    selectedCategory: state.selectedCategory,
+                    taxFreeEnabled: Boolean(state.taxFreeEnabled),
+                    cardFxPct: Number.isFinite(state.cardFxPct) ? state.cardFxPct : 0,
+                    cardLabel: state.cardLabel || '0% Cash'
+                },
+                rates: hasSavedRates
+                    ? {
+                        ratesUSD: { ...state.ratesUSD },
+                        lastUpdated: state.lastUpdated || null,
+                        providerUpdated: state.providerUpdated || null
+                    }
+                    : null,
+                theme: savedTheme,
+                soundEnabled: savedSound
+            };
+        }
+
+        function exportLedgerJson() {
+            const payload = buildFullBackupPayload();
+            const dateStamp = payload.exportedAt.slice(0, 10);
             triggerFileDownload(`travel-ledger-backup-${dateStamp}.json`, JSON.stringify(payload, null, 2), 'application/json');
-            showToast(`Exported ${state.ledgerEntries.length} expense${state.ledgerEntries.length === 1 ? '' : 's'} as JSON.`, 'success');
+            try {
+                localStorage.setItem(STORAGE_KEY_LAST_BACKUP, payload.exportedAt);
+            } catch (err) {}
+            renderLastBackupDate();
+            setBackupStatus('Backup successfully exported.', 'success');
+            showToast('Backup successfully exported.', 'success');
         }
 
         function exportLedgerCsv() {
@@ -2574,88 +2786,300 @@
             showToast(`Exported ${state.ledgerEntries.length} expense${state.ledgerEntries.length === 1 ? '' : 's'} as CSV.`, 'success');
         }
 
-        function sanitizeImportedEntry(raw) {
-            if (!raw || typeof raw !== 'object') return null;
-            const foreignAmount = Number(raw.foreignAmount);
-            const usdValue = Number(raw.usdValue);
-            if (!Number.isFinite(foreignAmount) || foreignAmount <= 0 || !Number.isFinite(usdValue) || usdValue < 0) {
-                return null;
+        let pendingConfirmState = null;
+
+        function closeConfirmModal(cancelled = false) {
+            const wasImport = pendingConfirmState && pendingConfirmState.type === 'import';
+            pendingConfirmState = null;
+            if (els.backupConfirmModal) {
+                els.backupConfirmModal.classList.add('hidden');
             }
-            const netForeignAmount = Number(raw.netForeignAmount);
-            const cardFxPct = Number(raw.cardFxPct);
-            const traveler = TRAVELERS.includes(raw.traveler) ? raw.traveler : 'John';
-            const id = typeof raw.id === 'string' && raw.id.trim()
-                ? raw.id.trim()
-                : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            const splitCount = Number.isInteger(raw.splitCount) && raw.splitCount >= 2 && raw.splitCount <= 12
-                ? raw.splitCount
-                : undefined;
-            const splitGroupId = typeof raw.splitGroupId === 'string' && raw.splitGroupId.trim()
-                ? raw.splitGroupId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)
-                : undefined;
-            return {
-                id,
-                traveler,
-                label: typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim().slice(0, 80) : 'Expense',
-                foreignAmount,
-                netForeignAmount: Number.isFinite(netForeignAmount) && netForeignAmount > 0 ? netForeignAmount : undefined,
-                foreignSymbol: typeof raw.foreignSymbol === 'string' && raw.foreignSymbol.trim() ? raw.foreignSymbol.replace(/[<>]/g, '').trim().slice(0, 6) : '',
-                foreignCurrency: typeof raw.foreignCurrency === 'string' && raw.foreignCurrency.trim() ? raw.foreignCurrency.replace(/[^A-Za-z]/g, '').slice(0, 6) : '',
-                cardFxPct: Number.isFinite(cardFxPct) && cardFxPct >= 0 ? cardFxPct : 0,
-                taxQualified: Boolean(raw.taxQualified),
-                usdValue,
-                splitCount,
-                splitGroupId,
-                timestamp: typeof raw.timestamp === 'string' && !Number.isNaN(Date.parse(raw.timestamp))
-                    ? raw.timestamp
-                    : new Date().toISOString()
-            };
+            if (els.importLedgerFile) {
+                els.importLedgerFile.value = '';
+            }
+            if (cancelled && wasImport) {
+                setBackupStatus('Restoration cancelled.', 'warn');
+                showToast('Restoration cancelled.', 'info');
+            }
         }
 
-        function importLedgerJsonFile(file) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const parsed = JSON.parse(String(reader.result || ''));
-                    const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.entries) ? parsed.entries : null);
-                    if (!rawList) {
-                        showToast('Invalid backup file format.', 'error');
-                        return;
-                    }
-                    const existingIds = new Set(state.ledgerEntries.map((item) => item.id));
-                    const added = [];
-                    let skipped = 0;
+        function openResetTallyConfirmModal() {
+            if (!els.backupConfirmModal) return;
+            const count = state.ledgerEntries.length;
+            pendingConfirmState = { type: 'reset' };
+            els.backupConfirmTitle.textContent = 'Reset Spend Tally?';
+            els.backupConfirmMessage.textContent = `This will clear all ${count} logged expense record${count === 1 ? '' : 's'} from Spend Tally. Your saved settings and exchange rates will remain intact.`;
+            els.backupConfirmMeta.classList.add('hidden');
+            els.backupConfirmMeta.innerHTML = '';
+            els.backupConfirmReplaceBtn.textContent = `Reset All (${count})`;
+            els.backupConfirmMergeBtn.classList.add('hidden');
+            els.backupConfirmModal.classList.remove('hidden');
+            els.backupConfirmCancelBtn.focus();
+        }
 
-                    rawList.forEach((raw) => {
-                        const clean = sanitizeImportedEntry(raw);
-                        if (!clean || existingIds.has(clean.id)) {
-                            skipped += 1;
-                            return;
-                        }
-                        existingIds.add(clean.id);
-                        added.push(clean);
-                    });
+        function openImportConfirmModal(validation) {
+            if (!els.backupConfirmModal) return;
+            const existingCount = state.ledgerEntries.length;
+            const incomingCount = validation.entries.length;
+            const existingIds = new Set(state.ledgerEntries.map((item) => item.id));
+            const newEntriesCount = validation.entries.filter((item) => !existingIds.has(item.id)).length;
+            const includesSettings = Boolean(validation.preferences || validation.rates || validation.theme || typeof validation.soundEnabled === 'boolean');
+
+            pendingConfirmState = {
+                type: 'import',
+                validation
+            };
+
+            const travelersCovered = incomingCount > 0
+                ? [...new Set(validation.entries.map((item) => item.traveler))].join(', ')
+                : 'None';
+            const exportedLabel = validation.exportedAt
+                ? new Date(validation.exportedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                : 'Not specified';
+
+            els.backupConfirmMeta.innerHTML = '';
+            const metaLines = [
+                `Backup format: v${validation.version}${includesSettings ? ' (entries + settings)' : ' (tally entries)'}`,
+                `Backup entries: ${incomingCount} (Travelers: ${travelersCovered})`,
+                `Exported at: ${exportedLabel}`,
+                `Current Spend Tally: ${existingCount} record${existingCount === 1 ? '' : 's'}`
+            ];
+            metaLines.forEach((line) => {
+                const div = document.createElement('div');
+                div.textContent = line;
+                els.backupConfirmMeta.appendChild(div);
+            });
+            els.backupConfirmMeta.classList.remove('hidden');
+
+            els.backupConfirmTitle.textContent = 'Restore JSON Backup?';
+            if (existingCount > 0 || includesSettings) {
+                els.backupConfirmMessage.textContent = existingCount > 0
+                    ? `Choose Replace to overwrite all ${existingCount} existing Spend Tally record${existingCount === 1 ? '' : 's'}${includesSettings ? ' and restore backed-up preferences/rates' : ''}, or Merge to add only unseen entries while keeping current records and settings.`
+                    : `Restore ${incomingCount} validated expense entr${incomingCount === 1 ? 'y' : 'ies'}${includesSettings ? ' and backed-up settings' : ''} onto this device?`;
+                els.backupConfirmReplaceBtn.textContent = existingCount > 0
+                    ? `Replace Existing (${existingCount} → ${incomingCount})`
+                    : `Restore Backup (${incomingCount} entr${incomingCount === 1 ? 'y' : 'ies'})`;
+                if (existingCount > 0) {
+                    els.backupConfirmMergeBtn.classList.remove('hidden');
+                    els.backupConfirmMergeBtn.disabled = newEntriesCount === 0;
+                    els.backupConfirmMergeBtn.textContent = newEntriesCount > 0
+                        ? `Merge New Only (+${newEntriesCount} entries)`
+                        : 'Merge New Only (All IDs already exist)';
+                } else {
+                    els.backupConfirmMergeBtn.classList.add('hidden');
+                }
+            } else {
+                els.backupConfirmMessage.textContent = `Restore ${incomingCount} validated expense entr${incomingCount === 1 ? 'y' : 'ies'} into your Spend Tally?`;
+                els.backupConfirmReplaceBtn.textContent = `Restore ${incomingCount} Entr${incomingCount === 1 ? 'y' : 'ies'}`;
+                els.backupConfirmMergeBtn.classList.add('hidden');
+            }
+
+            els.backupConfirmModal.classList.remove('hidden');
+            els.backupConfirmCancelBtn.focus();
+        }
+
+        function snapshotPersistentState() {
+            const snap = {
+                ledgerEntries: state.ledgerEntries.map((item) => ({ ...item })),
+                selectedTraveler: state.selectedTraveler,
+                selectedCountry: state.selectedCountry,
+                homeCurrency: state.homeCurrency,
+                selectedCategory: state.selectedCategory,
+                taxFreeEnabled: state.taxFreeEnabled,
+                cardFxPct: state.cardFxPct,
+                cardLabel: state.cardLabel,
+                ratesUSD: { ...state.ratesUSD },
+                lastUpdated: state.lastUpdated,
+                providerUpdated: state.providerUpdated,
+                source: state.source,
+                rawStorage: {}
+            };
+            [STORAGE_KEY_LEDGER, STORAGE_KEY_PREFS, STORAGE_KEY_RATES, STORAGE_KEY_THEME, STORAGE_KEY_SOUND].forEach((k) => {
+                try {
+                    snap.rawStorage[k] = localStorage.getItem(k);
+                } catch (err) {
+                    snap.rawStorage[k] = null;
+                }
+            });
+            return snap;
+        }
+
+        function restorePersistentSnapshot(snap) {
+            state.ledgerEntries = snap.ledgerEntries;
+            state.selectedTraveler = snap.selectedTraveler;
+            state.selectedCountry = snap.selectedCountry;
+            state.homeCurrency = snap.homeCurrency;
+            state.selectedCategory = snap.selectedCategory;
+            state.taxFreeEnabled = snap.taxFreeEnabled;
+            state.cardFxPct = snap.cardFxPct;
+            state.cardLabel = snap.cardLabel;
+            state.ratesUSD = snap.ratesUSD;
+            state.lastUpdated = snap.lastUpdated;
+            state.providerUpdated = snap.providerUpdated;
+            state.source = snap.source;
+
+            Object.entries(snap.rawStorage).forEach(([k, v]) => {
+                try {
+                    if (v === null) localStorage.removeItem(k);
+                    else localStorage.setItem(k, v);
+                } catch (err) {}
+            });
+        }
+
+        function applyRestoredSettings(validation) {
+            if (validation.preferences) {
+                const p = validation.preferences;
+                if (p.selectedTraveler && TRAVELERS.includes(p.selectedTraveler)) state.selectedTraveler = p.selectedTraveler;
+                if (p.selectedCountry && COUNTRIES[p.selectedCountry]) state.selectedCountry = p.selectedCountry;
+                if (p.homeCurrency && HOME_CURRENCIES[p.homeCurrency]) state.homeCurrency = p.homeCurrency;
+                if (p.selectedCategory && CATEGORIES[p.selectedCategory]) {
+                    state.selectedCategory = p.selectedCategory;
+                    if (els.categorySelect) els.categorySelect.value = p.selectedCategory;
+                }
+                if (typeof p.taxFreeEnabled === 'boolean') state.taxFreeEnabled = p.taxFreeEnabled;
+                if (typeof p.cardLabel === 'string' && els.cardFxSelect) {
+                    const opts = [...els.cardFxSelect.options];
+                    const idx = opts.findIndex((o) => o.dataset.label === p.cardLabel);
+                    els.cardFxSelect.selectedIndex = idx >= 0 ? idx : 0;
+                    applyCardFeeSelection();
+                } else if (typeof p.cardFxPct === 'number') {
+                    state.cardFxPct = p.cardFxPct;
+                    if (typeof p.cardLabel === 'string') state.cardLabel = p.cardLabel;
+                }
+                localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+                    selectedTraveler: state.selectedTraveler,
+                    selectedCountry: state.selectedCountry,
+                    homeCurrency: state.homeCurrency,
+                    selectedCategory: state.selectedCategory,
+                    taxFreeEnabled: state.taxFreeEnabled,
+                    cardFxPct: state.cardFxPct,
+                    cardLabel: state.cardLabel
+                }));
+            }
+
+            if (validation.rates && validation.rates.ratesUSD) {
+                state.ratesUSD = { ...FALLBACK_RATES_USD, ...validation.rates.ratesUSD };
+                state.lastUpdated = validation.rates.lastUpdated || null;
+                state.providerUpdated = validation.rates.providerUpdated || null;
+                state.source = 'cached';
+                localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify({
+                    ratesUSD: state.ratesUSD,
+                    lastUpdated: state.lastUpdated,
+                    providerUpdated: state.providerUpdated
+                }));
+            }
+
+            if (validation.theme === 'dark' || validation.theme === 'light') {
+                const dark = validation.theme === 'dark';
+                document.documentElement.classList.toggle('dark', dark);
+                localStorage.setItem(STORAGE_KEY_THEME, validation.theme);
+                const themeBtn = document.getElementById('theme-toggle');
+                if (themeBtn) {
+                    themeBtn.setAttribute('aria-pressed', String(dark));
+                    themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+                }
+            }
+
+            if (typeof validation.soundEnabled === 'boolean') {
+                localStorage.setItem(STORAGE_KEY_SOUND, validation.soundEnabled ? 'on' : 'off');
+            }
+        }
+
+        function applyBackupRestore(mode) {
+            if (!pendingConfirmState || pendingConfirmState.type !== 'import') return;
+            const validation = pendingConfirmState.validation;
+            const validatedEntries = validation.entries;
+            const snapshot = snapshotPersistentState();
+
+            try {
+                if (mode === 'replace') {
+                    state.ledgerEntries = validatedEntries.map((entry) => ({ ...entry }));
+                    localStorage.setItem(STORAGE_KEY_LEDGER, JSON.stringify(state.ledgerEntries));
+                    applyRestoredSettings(validation);
+                } else if (mode === 'merge') {
+                    const existingIds = new Set(state.ledgerEntries.map((item) => item.id));
+                    const added = validatedEntries.filter((entry) => !existingIds.has(entry.id)).map((entry) => ({ ...entry }));
 
                     if (added.length === 0) {
-                        showToast(skipped > 0 ? 'All entries in this backup are already in the tally.' : 'No valid entries found in backup.', 'warn');
+                        closeConfirmModal(false);
+                        setBackupStatus('All entries in this backup are already in the tally.', 'warn');
+                        showToast('All entries in this backup are already in the tally.', 'warn');
                         return;
                     }
 
                     state.ledgerEntries = [...added, ...state.ledgerEntries].sort((a, b) =>
                         Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0)
                     );
-                    saveLedgerEntries();
-                    renderLedgerUI();
-                    els.ledgerPanel.classList.remove('hidden');
-                    els.ledgerChevron.style.transform = 'rotate(180deg)';
-                    showToast(`Imported ${added.length} entr${added.length === 1 ? 'y' : 'ies'}${skipped ? ` (${skipped} skipped)` : ''}!`, 'success');
+                    localStorage.setItem(STORAGE_KEY_LEDGER, JSON.stringify(state.ledgerEntries));
+                } else {
+                    return;
+                }
+
+                applyCountryTheme(state.selectedCountry, false);
+                updateSplitUI();
+                updateTravelerUI();
+                renderRateStatus();
+                calculateAndRender();
+                renderLedgerUI();
+                els.ledgerPanel.classList.remove('hidden');
+                els.ledgerChevron.style.transform = 'rotate(180deg)';
+                closeConfirmModal(false);
+                setBackupStatus('Restoration completed successfully.', 'success');
+                showToast('Restoration completed successfully.', 'success');
+            } catch (err) {
+                console.warn('Backup restoration error:', err);
+                restorePersistentSnapshot(snapshot);
+                applyCountryTheme(state.selectedCountry, false);
+                updateTravelerUI();
+                renderRateStatus();
+                calculateAndRender();
+                renderLedgerUI();
+                closeConfirmModal(false);
+                setBackupStatus('Restoration failed; existing data preserved.', 'error');
+                showToast('Restoration failed; existing data preserved.', 'error', 5500);
+            }
+        }
+
+        function importLedgerJsonFile(file) {
+            if (!file) return;
+            const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+            if (file.size > MAX_BACKUP_BYTES) {
+                setBackupStatus('Invalid or incompatible backup file. (Exceeds 5 MB limit)', 'error');
+                showToast('Invalid or incompatible backup file.', 'error', 5000);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const validation = window.TravelLedgerMath && typeof window.TravelLedgerMath.validateBackupPayload === 'function'
+                        ? window.TravelLedgerMath.validateBackupPayload(parsed, {
+                            allowedTravelers: TRAVELERS,
+                            allowedCountries: Object.keys(COUNTRIES),
+                            allowedHomeCurrencies: Object.keys(HOME_CURRENCIES),
+                            allowedCategories: Object.keys(CATEGORIES)
+                        })
+                        : { ok: false, error: 'Backup validator unavailable.' };
+
+                    if (!validation.ok) {
+                        setBackupStatus(`Invalid or incompatible backup file. ${validation.error}`, 'error');
+                        showToast('Invalid or incompatible backup file.', 'error', 5500);
+                        return;
+                    }
+
+                    setBackupStatus('Backup file selected and validated.', 'info');
+                    showToast('Backup file selected and validated.', 'info');
+                    openImportConfirmModal(validation);
                 } catch (err) {
                     console.warn('Backup import failed:', err);
-                    showToast('Could not read JSON backup file.', 'error');
+                    setBackupStatus('Invalid or incompatible backup file.', 'error');
+                    showToast('Invalid or incompatible backup file.', 'error', 5000);
                 }
             };
             reader.onerror = () => {
-                showToast('Could not read selected file.', 'error');
+                setBackupStatus('Restoration failed; existing data preserved.', 'error');
+                showToast('Restoration failed; existing data preserved.', 'error', 5000);
             };
             reader.readAsText(file);
         }

@@ -207,6 +207,398 @@
     }));
   }
 
+  const ALLOWED_BACKUP_V1_KEYS = new Set(['version', 'exportedAt', 'entries']);
+  const ALLOWED_BACKUP_V2_KEYS = new Set([
+    'version',
+    'exportedAt',
+    'entries',
+    'preferences',
+    'rates',
+    'theme',
+    'soundEnabled'
+  ]);
+  const ALLOWED_PREF_KEYS = new Set([
+    'selectedTraveler',
+    'selectedCountry',
+    'homeCurrency',
+    'selectedCategory',
+    'taxFreeEnabled',
+    'cardFxPct',
+    'cardLabel'
+  ]);
+  const ALLOWED_RATE_KEYS = new Set(['ratesUSD', 'lastUpdated', 'providerUpdated']);
+  const ALLOWED_BACKUP_ENTRY_KEYS = new Set([
+    'id',
+    'traveler',
+    'label',
+    'foreignAmount',
+    'netForeignAmount',
+    'foreignSymbol',
+    'foreignCurrency',
+    'cardFxPct',
+    'taxQualified',
+    'usdValue',
+    'splitCount',
+    'splitGroupId',
+    'timestamp'
+  ]);
+
+  function isPlainObject(val) {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  }
+
+  function validateBackupEntry(raw, index, allowedTravelers) {
+    const pos = `entry #${index + 1}`;
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: `Invalid ${pos}: expected an expense object.` };
+    }
+
+    const keys = Object.keys(raw);
+    for (let i = 0; i < keys.length; i += 1) {
+      if (!ALLOWED_BACKUP_ENTRY_KEYS.has(keys[i])) {
+        return { ok: false, error: `Unsupported field "${keys[i]}" in ${pos}.` };
+      }
+    }
+
+    const travelers = Array.isArray(allowedTravelers) && allowedTravelers.length > 0
+      ? allowedTravelers
+      : ['John', 'Arah', 'Paolo'];
+    if (typeof raw.traveler !== 'string' || !travelers.includes(raw.traveler)) {
+      return { ok: false, error: `Invalid or unsupported traveler in ${pos}.` };
+    }
+
+    if (typeof raw.foreignAmount !== 'number' || !Number.isFinite(raw.foreignAmount) || raw.foreignAmount <= 0) {
+      return { ok: false, error: `Invalid foreignAmount in ${pos}.` };
+    }
+
+    if (typeof raw.usdValue !== 'number' || !Number.isFinite(raw.usdValue) || raw.usdValue < 0) {
+      return { ok: false, error: `Invalid usdValue in ${pos}.` };
+    }
+
+    let id;
+    if (raw.id !== undefined) {
+      if (typeof raw.id !== 'string' || !raw.id.trim() || raw.id.trim().length > 80) {
+        return { ok: false, error: `Invalid id in ${pos}.` };
+      }
+      id = raw.id.trim();
+    } else {
+      id = `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    let label = 'Expense';
+    if (raw.label !== undefined) {
+      if (typeof raw.label !== 'string') {
+        return { ok: false, error: `Invalid label in ${pos}.` };
+      }
+      const trimmed = raw.label.trim().slice(0, 80);
+      if (trimmed) label = trimmed;
+    }
+
+    let netForeignAmount;
+    if (raw.netForeignAmount !== undefined) {
+      if (typeof raw.netForeignAmount !== 'number' || !Number.isFinite(raw.netForeignAmount) || raw.netForeignAmount <= 0) {
+        return { ok: false, error: `Invalid netForeignAmount in ${pos}.` };
+      }
+      netForeignAmount = raw.netForeignAmount;
+    }
+
+    let foreignSymbol = '';
+    if (raw.foreignSymbol !== undefined) {
+      if (typeof raw.foreignSymbol !== 'string') {
+        return { ok: false, error: `Invalid foreignSymbol in ${pos}.` };
+      }
+      foreignSymbol = raw.foreignSymbol.replace(/[<>]/g, '').trim().slice(0, 6);
+    }
+
+    let foreignCurrency = '';
+    if (raw.foreignCurrency !== undefined) {
+      if (typeof raw.foreignCurrency !== 'string') {
+        return { ok: false, error: `Invalid foreignCurrency in ${pos}.` };
+      }
+      const cleanedCurrency = raw.foreignCurrency.trim().toUpperCase();
+      if (cleanedCurrency && !/^[A-Z]{3,6}$/.test(cleanedCurrency)) {
+        return { ok: false, error: `Invalid foreignCurrency in ${pos}.` };
+      }
+      foreignCurrency = cleanedCurrency;
+    }
+
+    let cardFxPct = 0;
+    if (raw.cardFxPct !== undefined) {
+      if (typeof raw.cardFxPct !== 'number' || !Number.isFinite(raw.cardFxPct) || raw.cardFxPct < 0 || raw.cardFxPct > 100) {
+        return { ok: false, error: `Invalid cardFxPct in ${pos}.` };
+      }
+      cardFxPct = raw.cardFxPct;
+    }
+
+    let taxQualified = false;
+    if (raw.taxQualified !== undefined) {
+      if (typeof raw.taxQualified !== 'boolean') {
+        return { ok: false, error: `Invalid taxQualified flag in ${pos}.` };
+      }
+      taxQualified = raw.taxQualified;
+    }
+
+    let splitCount;
+    if (raw.splitCount !== undefined) {
+      if (!Number.isInteger(raw.splitCount) || raw.splitCount < 2 || raw.splitCount > 12) {
+        return { ok: false, error: `Invalid splitCount in ${pos}.` };
+      }
+      splitCount = raw.splitCount;
+    }
+
+    let splitGroupId;
+    if (raw.splitGroupId !== undefined) {
+      if (typeof raw.splitGroupId !== 'string' || !raw.splitGroupId.trim() || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.splitGroupId.trim())) {
+        return { ok: false, error: `Invalid splitGroupId in ${pos}.` };
+      }
+      splitGroupId = raw.splitGroupId.trim();
+    }
+
+    let timestamp = new Date().toISOString();
+    if (raw.timestamp !== undefined) {
+      if (typeof raw.timestamp !== 'string' || Number.isNaN(Date.parse(raw.timestamp))) {
+        return { ok: false, error: `Invalid timestamp in ${pos}.` };
+      }
+      timestamp = raw.timestamp;
+    }
+
+    const entry = {
+      id,
+      traveler: raw.traveler,
+      label,
+      foreignAmount: raw.foreignAmount,
+      foreignSymbol,
+      foreignCurrency,
+      cardFxPct,
+      taxQualified,
+      usdValue: raw.usdValue,
+      timestamp
+    };
+    if (netForeignAmount !== undefined) entry.netForeignAmount = netForeignAmount;
+    if (splitCount !== undefined) entry.splitCount = splitCount;
+    if (splitGroupId !== undefined) entry.splitGroupId = splitGroupId;
+
+    return { ok: true, entry };
+  }
+
+  function validateBackupPreferences(raw, opts) {
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: 'Invalid preferences object in backup.' };
+    }
+    const keys = Object.keys(raw);
+    for (let i = 0; i < keys.length; i += 1) {
+      if (!ALLOWED_PREF_KEYS.has(keys[i])) {
+        return { ok: false, error: `Unsupported preference field "${keys[i]}".` };
+      }
+    }
+
+    const allowedTravelers = Array.isArray(opts.allowedTravelers) ? opts.allowedTravelers : ['John', 'Arah', 'Paolo'];
+    const allowedCountries = Array.isArray(opts.allowedCountries) ? opts.allowedCountries : ['KR', 'JP', 'VN', 'SG', 'TW'];
+    const allowedHomeCurrencies = Array.isArray(opts.allowedHomeCurrencies)
+      ? opts.allowedHomeCurrencies
+      : ['PHP', 'USD', 'EUR', 'AUD', 'GBP', 'CAD', 'SGD'];
+    const allowedCategories = Array.isArray(opts.allowedCategories)
+      ? opts.allowedCategories
+      : ['general', 'souvenirs', 'coffee', 'dinein', 'transit', 'apparel', 'shoes', 'bags', 'health', 'electronics'];
+
+    const clean = {};
+    if (raw.selectedTraveler !== undefined) {
+      if (typeof raw.selectedTraveler !== 'string' || !allowedTravelers.includes(raw.selectedTraveler)) {
+        return { ok: false, error: 'Invalid selectedTraveler in backup preferences.' };
+      }
+      clean.selectedTraveler = raw.selectedTraveler;
+    }
+    if (raw.selectedCountry !== undefined) {
+      if (typeof raw.selectedCountry !== 'string' || !allowedCountries.includes(raw.selectedCountry)) {
+        return { ok: false, error: 'Invalid selectedCountry in backup preferences.' };
+      }
+      clean.selectedCountry = raw.selectedCountry;
+    }
+    if (raw.homeCurrency !== undefined) {
+      if (typeof raw.homeCurrency !== 'string' || !allowedHomeCurrencies.includes(raw.homeCurrency)) {
+        return { ok: false, error: 'Invalid homeCurrency in backup preferences.' };
+      }
+      clean.homeCurrency = raw.homeCurrency;
+    }
+    if (raw.selectedCategory !== undefined) {
+      if (typeof raw.selectedCategory !== 'string' || !allowedCategories.includes(raw.selectedCategory)) {
+        return { ok: false, error: 'Invalid selectedCategory in backup preferences.' };
+      }
+      clean.selectedCategory = raw.selectedCategory;
+    }
+    if (raw.taxFreeEnabled !== undefined) {
+      if (typeof raw.taxFreeEnabled !== 'boolean') {
+        return { ok: false, error: 'Invalid taxFreeEnabled in backup preferences.' };
+      }
+      clean.taxFreeEnabled = raw.taxFreeEnabled;
+    }
+    if (raw.cardFxPct !== undefined) {
+      if (typeof raw.cardFxPct !== 'number' || !Number.isFinite(raw.cardFxPct) || raw.cardFxPct < 0 || raw.cardFxPct > 100) {
+        return { ok: false, error: 'Invalid cardFxPct in backup preferences.' };
+      }
+      clean.cardFxPct = raw.cardFxPct;
+    }
+    if (raw.cardLabel !== undefined) {
+      if (typeof raw.cardLabel !== 'string' || !raw.cardLabel.trim() || raw.cardLabel.trim().length > 60) {
+        return { ok: false, error: 'Invalid cardLabel in backup preferences.' };
+      }
+      clean.cardLabel = raw.cardLabel.trim();
+    }
+
+    return { ok: true, preferences: clean };
+  }
+
+  function validateBackupRates(raw) {
+    if (raw === null) return { ok: true, rates: null };
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: 'Invalid rates object in backup.' };
+    }
+    const keys = Object.keys(raw);
+    for (let i = 0; i < keys.length; i += 1) {
+      if (!ALLOWED_RATE_KEYS.has(keys[i])) {
+        return { ok: false, error: `Unsupported rates field "${keys[i]}".` };
+      }
+    }
+    if (!isPlainObject(raw.ratesUSD)) {
+      return { ok: false, error: 'Backup rates object is missing ratesUSD.' };
+    }
+    const rateEntries = Object.entries(raw.ratesUSD);
+    if (rateEntries.length === 0) {
+      return { ok: false, error: 'Backup ratesUSD map cannot be empty.' };
+    }
+    const cleanRatesUSD = {};
+    for (let i = 0; i < rateEntries.length; i += 1) {
+      const code = rateEntries[i][0];
+      const val = rateEntries[i][1];
+      if (!/^[A-Z]{3,6}$/.test(code) || typeof val !== 'number' || !Number.isFinite(val) || val <= 0) {
+        return { ok: false, error: `Invalid exchange rate for "${code}".` };
+      }
+      cleanRatesUSD[code] = val;
+    }
+    let lastUpdated = null;
+    if (raw.lastUpdated !== undefined && raw.lastUpdated !== null) {
+      if (typeof raw.lastUpdated !== 'string' || Number.isNaN(Date.parse(raw.lastUpdated))) {
+        return { ok: false, error: 'Invalid rates lastUpdated timestamp.' };
+      }
+      lastUpdated = raw.lastUpdated;
+    }
+    let providerUpdated = null;
+    if (raw.providerUpdated !== undefined && raw.providerUpdated !== null) {
+      if (typeof raw.providerUpdated !== 'number' || !Number.isFinite(raw.providerUpdated) || raw.providerUpdated <= 0) {
+        return { ok: false, error: 'Invalid rates providerUpdated timestamp.' };
+      }
+      providerUpdated = raw.providerUpdated;
+    }
+    return {
+      ok: true,
+      rates: {
+        ratesUSD: cleanRatesUSD,
+        lastUpdated,
+        providerUpdated
+      }
+    };
+  }
+
+  function validateBackupPayload(parsed, options) {
+    const opts = options || {};
+    const allowedTravelers = Array.isArray(opts.allowedTravelers) ? opts.allowedTravelers : ['John', 'Arah', 'Paolo'];
+
+    let rawEntries = null;
+    let exportedAt = null;
+    let version = 1;
+    let preferences;
+    let rates;
+    let theme;
+    let soundEnabled;
+
+    if (Array.isArray(parsed)) {
+      rawEntries = parsed;
+    } else if (isPlainObject(parsed)) {
+      if (parsed.version !== 1 && parsed.version !== 2) {
+        return { ok: false, error: 'Unsupported or missing backup version.' };
+      }
+      version = parsed.version;
+      const allowedTopKeys = version === 1 ? ALLOWED_BACKUP_V1_KEYS : ALLOWED_BACKUP_V2_KEYS;
+      const topKeys = Object.keys(parsed);
+      for (let i = 0; i < topKeys.length; i += 1) {
+        if (!allowedTopKeys.has(topKeys[i])) {
+          return { ok: false, error: `Unsupported backup field "${topKeys[i]}".` };
+        }
+      }
+      if (parsed.exportedAt !== undefined) {
+        if (typeof parsed.exportedAt !== 'string' || Number.isNaN(Date.parse(parsed.exportedAt))) {
+          return { ok: false, error: 'Invalid backup exportedAt timestamp.' };
+        }
+        exportedAt = parsed.exportedAt;
+      }
+      if (!Array.isArray(parsed.entries)) {
+        return { ok: false, error: 'Backup file is missing a valid entries list.' };
+      }
+      rawEntries = parsed.entries;
+
+      if (version === 2) {
+        if (parsed.preferences !== undefined) {
+          const prefRes = validateBackupPreferences(parsed.preferences, opts);
+          if (!prefRes.ok) return prefRes;
+          preferences = prefRes.preferences;
+        }
+        if (parsed.rates !== undefined) {
+          const rateRes = validateBackupRates(parsed.rates);
+          if (!rateRes.ok) return rateRes;
+          rates = rateRes.rates;
+        }
+        if (parsed.theme !== undefined && parsed.theme !== null) {
+          if (parsed.theme !== 'light' && parsed.theme !== 'dark') {
+            return { ok: false, error: 'Invalid theme setting in backup.' };
+          }
+          theme = parsed.theme;
+        }
+        if (parsed.soundEnabled !== undefined && parsed.soundEnabled !== null) {
+          if (typeof parsed.soundEnabled !== 'boolean') {
+            return { ok: false, error: 'Invalid soundEnabled flag in backup.' };
+          }
+          soundEnabled = parsed.soundEnabled;
+        }
+      }
+    } else {
+      return { ok: false, error: 'Invalid backup file format.' };
+    }
+
+    if (version === 1 && rawEntries.length === 0) {
+      return { ok: false, error: 'Backup file contains no expense entries.' };
+    }
+    if (version === 2 && rawEntries.length === 0 && !preferences && !rates) {
+      return { ok: false, error: 'Backup file contains no restorable data.' };
+    }
+
+    const entries = [];
+    const seenIds = new Set();
+    for (let i = 0; i < rawEntries.length; i += 1) {
+      const res = validateBackupEntry(rawEntries[i], i, allowedTravelers);
+      if (!res.ok) {
+        return { ok: false, error: res.error };
+      }
+      if (seenIds.has(res.entry.id)) {
+        return { ok: false, error: `Duplicate entry ID "${res.entry.id}" in backup file.` };
+      }
+      seenIds.add(res.entry.id);
+      entries.push(res.entry);
+    }
+
+    entries.sort((a, b) => Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0));
+
+    return {
+      ok: true,
+      version,
+      exportedAt,
+      entries,
+      preferences,
+      rates,
+      theme,
+      soundEnabled
+    };
+  }
+
   return {
     computeConversion,
     computeEntryUsdValue,
@@ -214,6 +606,7 @@
     computePhComparison,
     computeRateDeltaPct,
     splitExpenseAcrossTravelers,
+    validateBackupPayload,
     escapeHtml,
     sanitizeCsvCell
   };

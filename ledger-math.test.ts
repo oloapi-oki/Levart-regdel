@@ -9,6 +9,7 @@ const {
   computePhComparison,
   computeRateDeltaPct,
   splitExpenseAcrossTravelers,
+  validateBackupPayload,
   escapeHtml,
   sanitizeCsvCell
 } = math;
@@ -168,4 +169,164 @@ test('splitExpenseAcrossTravelers divides amounts evenly with exact sum preserva
   });
   assert.deepEqual(sgdShares.map((s) => s.foreignAmount), [33.34, 33.33, 33.33]);
   assert.equal(Number(sgdShares.reduce((acc, s) => acc + s.foreignAmount, 0).toFixed(2)), 100);
+});
+
+test('validateBackupPayload accepts valid versioned backups and rejects malformed or unsupported data', () => {
+  const validPayload = {
+    version: 1,
+    exportedAt: '2026-12-08T10:00:00.000Z',
+    entries: [
+      {
+        id: 'e1',
+        traveler: 'John',
+        label: 'Coffee',
+        foreignAmount: 5000,
+        netForeignAmount: 5000,
+        foreignSymbol: '₩',
+        foreignCurrency: 'KRW',
+        cardFxPct: 0,
+        taxQualified: false,
+        usdValue: 3.55,
+        timestamp: '2026-12-08T08:00:00.000Z'
+      },
+      {
+        id: 'e2_0',
+        traveler: 'Arah',
+        label: 'Dinner',
+        foreignAmount: 10000,
+        foreignSymbol: '₩',
+        foreignCurrency: 'KRW',
+        cardFxPct: 1.75,
+        taxQualified: true,
+        usdValue: 7.1,
+        splitCount: 3,
+        splitGroupId: 'grp_2',
+        timestamp: '2026-12-08T09:00:00.000Z'
+      }
+    ]
+  };
+
+  const okRes = validateBackupPayload(validPayload, { allowedTravelers: ['John', 'Arah', 'Paolo'] });
+  assert.equal(okRes.ok, true);
+  assert.equal(okRes.entries.length, 2);
+  assert.equal(okRes.entries[0].id, 'e2_0'); // sorted newest-first
+
+  // Unsupported version
+  const badVer = validateBackupPayload({ version: 3, entries: validPayload.entries });
+  assert.equal(badVer.ok, false);
+
+  // Unsupported top-level field
+  const extraTop = validateBackupPayload({ ...validPayload, extra: true });
+  assert.equal(extraTop.ok, false);
+
+  // Unsupported entry field
+  const extraEntryField = validateBackupPayload({
+    version: 1,
+    entries: [{ ...validPayload.entries[0], hackerField: 123 }]
+  });
+  assert.equal(extraEntryField.ok, false);
+
+  // Unknown traveler rejected instead of silently reassigned
+  const badTraveler = validateBackupPayload({
+    version: 1,
+    entries: [{ ...validPayload.entries[0], traveler: 'Mallory' }]
+  });
+  assert.equal(badTraveler.ok, false);
+
+  // Negative/zero foreignAmount rejected
+  const badAmount = validateBackupPayload({
+    version: 1,
+    entries: [{ ...validPayload.entries[0], foreignAmount: 0 }]
+  });
+  assert.equal(badAmount.ok, false);
+
+  // Duplicate IDs rejected
+  const dupId = validateBackupPayload({
+    version: 1,
+    entries: [validPayload.entries[0], { ...validPayload.entries[1], id: 'e1' }]
+  });
+  assert.equal(dupId.ok, false);
+
+  // Empty entries rejected for v1
+  const emptyEntries = validateBackupPayload({ version: 1, entries: [] });
+  assert.equal(emptyEntries.ok, false);
+});
+
+test('validateBackupPayload validates full v2 backups including preferences, rates, theme, and soundEnabled', () => {
+  const fullV2 = {
+    version: 2,
+    exportedAt: '2026-12-10T13:00:00.000Z',
+    entries: [
+      {
+        id: 'v2_1',
+        traveler: 'Paolo',
+        label: 'Subway',
+        foreignAmount: 210,
+        netForeignAmount: 210,
+        foreignSymbol: '¥',
+        foreignCurrency: 'JPY',
+        cardFxPct: 0,
+        taxQualified: false,
+        usdValue: 1.36,
+        timestamp: '2026-12-10T12:00:00.000Z'
+      }
+    ],
+    preferences: {
+      selectedTraveler: 'Paolo',
+      selectedCountry: 'JP',
+      homeCurrency: 'PHP',
+      selectedCategory: 'transit',
+      taxFreeEnabled: false,
+      cardFxPct: 0,
+      cardLabel: '0% Cash'
+    },
+    rates: {
+      ratesUSD: { USD: 1, PHP: 58.6, JPY: 154 },
+      lastUpdated: '2026-12-10T11:30:00.000Z',
+      providerUpdated: 1796902200000
+    },
+    theme: 'dark',
+    soundEnabled: false
+  };
+
+  const res = validateBackupPayload(fullV2);
+  assert.equal(res.ok, true);
+  assert.equal(res.version, 2);
+  assert.equal(res.preferences.selectedCountry, 'JP');
+  assert.equal(res.rates.ratesUSD.JPY, 154);
+  assert.equal(res.theme, 'dark');
+  assert.equal(res.soundEnabled, false);
+
+  // Reject unknown preference field instead of silently discarding
+  assert.equal(
+    validateBackupPayload({
+      ...fullV2,
+      preferences: { ...fullV2.preferences, unknownPref: 'x' }
+    }).ok,
+    false
+  );
+
+  // Reject unknown rates field
+  assert.equal(
+    validateBackupPayload({
+      ...fullV2,
+      rates: { ...fullV2.rates, badKey: 1 }
+    }).ok,
+    false
+  );
+
+  // Reject invalid exchange rate value
+  assert.equal(
+    validateBackupPayload({
+      ...fullV2,
+      rates: { ...fullV2.rates, ratesUSD: { USD: 1, PHP: -5 } }
+    }).ok,
+    false
+  );
+
+  // Reject invalid theme value
+  assert.equal(validateBackupPayload({ ...fullV2, theme: 'sepia' }).ok, false);
+
+  // Reject empty v2 backup with no entries, preferences, or rates
+  assert.equal(validateBackupPayload({ version: 2, entries: [] }).ok, false);
 });
