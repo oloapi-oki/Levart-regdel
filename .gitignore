@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# AI Studio & environment files
+.aistudio/
+.env
+.env.*
+!.env.example
+
+# Build / logs / caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
